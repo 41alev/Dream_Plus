@@ -63,6 +63,16 @@ function existingByKey(table, invoiceId, requestKey) {
   return db.prepare(`SELECT id, amount, amount_minor FROM ${table} WHERE invoice_id=? AND request_key=?`).get(invoiceId, requestKey);
 }
 
+function existingReversal(table, paymentId, requestKey) {
+  if (requestKey) {
+    const byKey = db.prepare(`SELECT id,payment_id FROM ${table} WHERE request_key=?`).get(requestKey);
+    if (byKey && byKey.payment_id !== paymentId) {
+      throw new AppError('İstek anahtarı başka bir ödemeye ait / Request key belongs to another payment', 409);
+    }
+  }
+  return db.prepare(`SELECT id FROM ${table} WHERE payment_id=?`).get(paymentId);
+}
+
 /**
  * Records a customer payment. Omitting `amount` pays the full open amount,
  * which keeps the older one-click "mark paid" contract working.
@@ -118,8 +128,7 @@ function reverseCustomerPayment(req, invoiceId, paymentId, input) {
     const payment = db.prepare(`SELECT p.*, ci.invoice_no FROM customer_invoice_payments p
       JOIN customer_invoices ci ON ci.id=p.invoice_id WHERE p.id=? AND p.invoice_id=?`).get(paymentId, invoiceId);
     if (!payment) throw new AppError('Tahsilat bulunamadı / Payment not found', 404);
-    const existing = db.prepare('SELECT * FROM customer_invoice_payment_reversals WHERE payment_id=? OR request_key=?')
-      .get(payment.id, input.requestKey || null);
+    const existing = existingReversal('customer_invoice_payment_reversals', payment.id, input.requestKey);
     if (existing) return { ok: true, reversalId: existing.id, duplicate: true };
     const id = uuid();
     db.prepare(`INSERT INTO customer_invoice_payment_reversals
@@ -213,8 +222,7 @@ function reverseSupplierPayment(req, invoiceId, paymentId, input) {
     const payment = db.prepare(`SELECT p.*, si.invoice_no FROM supplier_invoice_payments p
       JOIN supplier_invoices si ON si.id=p.invoice_id WHERE p.id=? AND p.invoice_id=?`).get(paymentId, invoiceId);
     if (!payment) throw new AppError('Ödeme bulunamadı / Payment not found', 404);
-    const existing = db.prepare('SELECT * FROM supplier_invoice_payment_reversals WHERE payment_id=? OR request_key=?')
-      .get(payment.id, input.requestKey || null);
+    const existing = existingReversal('supplier_invoice_payment_reversals', payment.id, input.requestKey);
     if (existing) return { ok: true, reversalId: existing.id, duplicate: true };
     const id = uuid();
     db.prepare(`INSERT INTO supplier_invoice_payment_reversals

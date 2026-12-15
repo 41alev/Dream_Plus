@@ -1,0 +1,1084 @@
+{
+  "version": "2.0.4",
+  "baselineCommit": "f55dec59e55aa18d652643455a00a6877afd0514",
+  "meaning": "Source inventory and final content identity; not proof of a manual review of every line.",
+  "fileCount": 215,
+  "lineCount": 39883,
+  "files": [
+    {
+      "file": "frontend-react/AdminView.jsx",
+      "lines": 1407,
+      "sha256": "e7b8250a23486919aacb348903d4ceddb26a5a83cd9708bb212c4b03e5f1e1d6"
+    },
+    {
+      "file": "frontend-react/CountsView.jsx",
+      "lines": 203,
+      "sha256": "3931242fc13cbb2f19eadec55366f330e2d0531ecc41b54c8b06123528b37aa8"
+    },
+    {
+      "file": "frontend-react/CrmView.jsx",
+      "lines": 367,
+      "sha256": "44b6e5a7d4a7901bee62502758a0f68091c4de90ede4f0abe1b1f11f04be5549"
+    },
+    {
+      "file": "frontend-react/DashboardView.jsx",
+      "lines": 196,
+      "sha256": "373b52823b2d9ab0c3d9a6a4d9af899e8e456861a603b227885366dc49d9f642"
+    },
+    {
+      "file": "frontend-react/ItemsView.jsx",
+      "lines": 492,
+      "sha256": "88df1aa4ed9e6be9632785b47abff2e1f8d538ff55a9f259a4d298aa6cd6cb3f"
+    },
+    {
+      "file": "frontend-react/LotsView.jsx",
+      "lines": 292,
+      "sha256": "7710f6a9141d02ba52c1681e179e362ba71dfa2ba5a445049c8ace7107102c0c"
+    },
+    {
+      "file": "frontend-react/PlanningView.jsx",
+      "lines": 656,
+      "sha256": "ac32f24ca220bc35c99581478f9c0700d57c1e42450785c87a5f39a8af41ac40"
+    },
+    {
+      "file": "frontend-react/ProductionView.jsx",
+      "lines": 263,
+      "sha256": "ef7c63c46daeeb06ee9fefc09259b5a97dea67ab3ac3a209dc791a7cfe7588fb"
+    },
+    {
+      "file": "frontend-react/PurchasingView.jsx",
+      "lines": 1132,
+      "sha256": "5137fdd64b1e8dad7fe006f79426bf3f0c533dab42ffe769be8a6405ce2c3d60"
+    },
+    {
+      "file": "frontend-react/QualityView.jsx",
+      "lines": 759,
+      "sha256": "79459db4011d3b8e80e1a02ea71734d5bf37505b31bfbef559597d01ce6d8e57"
+    },
+    {
+      "file": "frontend-react/ReportsView.jsx",
+      "lines": 509,
+      "sha256": "544cebf53877de19f469071210e9b2f1cbefda5b053c303d41f7ee0fe96dbcc0"
+    },
+    {
+      "file": "frontend-react/SalesView.jsx",
+      "lines": 807,
+      "sha256": "8c7bfb5210d506221bc9215b328693d682614f5caa949458bfd8a2f61874260b"
+    },
+    {
+      "file": "frontend-react/SupportView.jsx",
+      "lines": 221,
+      "sha256": "f50e3c499a6c1d534964fc725a9cc39e41cabfd577e8cb327bdf132fc436394f"
+    },
+    {
+      "file": "frontend-react/entries/admin.js",
+      "lines": 5,
+      "sha256": "bc8e606d33f6d02b9bc1b64245c54b5e9906cbbc054d0e55decd373f2240c9cb"
+    },
+    {
+      "file": "frontend-react/entries/counts.js",
+      "lines": 5,
+      "sha256": "c824ae1d3233c040acd00429d4c450c5b984b8e3e16cc6a0cf85cf3416b47d60"
+    },
+    {
+      "file": "frontend-react/entries/crm.js",
+      "lines": 5,
+      "sha256": "b6bd855a10d0bac2dc415810f71315049a05a3bea5d2271c20898ee98552ddcb"
+    },
+    {
+      "file": "frontend-react/entries/dashboard.js",
+      "lines": 5,
+      "sha256": "68ae02f1e1a080083658d222388ec8c018f70857c0a6fc1b7fac334e8f89ccd4"
+    },
+    {
+      "file": "frontend-react/entries/items.js",
+      "lines": 5,
+      "sha256": "f639d23e8497ce3bcdf24393c593b9364abc347d8f4616b46ef47cecc4661e4e"
+    },
+    {
+      "file": "frontend-react/entries/lots.js",
+      "lines": 9,
+      "sha256": "f7369ff6c75224afac934787412f782747ad3c18319bbf46c3a28cf264a5c263"
+    },
+    {
+      "file": "frontend-react/entries/planning.js",
+      "lines": 5,
+      "sha256": "37047e1989fa4c9338d1fe1bf91b687058aa2ac2a5c367f1769fa54f18d4e983"
+    },
+    {
+      "file": "frontend-react/entries/production.js",
+      "lines": 5,
+      "sha256": "26629b624d434c31ca44d07aaba94306f4b870ddd0f5df3a8efc054b1cb6c035"
+    },
+    {
+      "file": "frontend-react/entries/purchasing.js",
+      "lines": 5,
+      "sha256": "2f3efd9a6ebf3cf264f77a6913f7ca906ec5f95d649d0561f6cfb6ad48d5f13a"
+    },
+    {
+      "file": "frontend-react/entries/quality.js",
+      "lines": 5,
+      "sha256": "216a7c2dde7e0bc5816ad1c947eb1bb588f0b9e80ad2f7999f7d99cc3c4922a0"
+    },
+    {
+      "file": "frontend-react/entries/reports.js",
+      "lines": 5,
+      "sha256": "d54dd7fc946b501266109aaa6555511242fc4134b28657f47372fb122d166690"
+    },
+    {
+      "file": "frontend-react/entries/sales.js",
+      "lines": 5,
+      "sha256": "c4eedd7889c05421929650d39f6e3a9e122ab790eb2dee6f161084ecbecd30c8"
+    },
+    {
+      "file": "frontend-react/entries/support.js",
+      "lines": 5,
+      "sha256": "6e9d6df765c7d960fff881af97c149e446af1df19f52489f3c0025d892353f77"
+    },
+    {
+      "file": "frontend-react/labelPrint.js",
+      "lines": 34,
+      "sha256": "9da5a533e1b54da39412e6a5ed95f9ed6abb267ed1dfe06a1850c201fad6e6a0"
+    },
+    {
+      "file": "frontend-react/mountView.jsx",
+      "lines": 24,
+      "sha256": "9c00ff2d4cd7f0068007f2c918222bd2425b4d86d8f561dc72d2e84759cc05f4"
+    },
+    {
+      "file": "frontend-react/types/browser-globals.d.ts",
+      "lines": 56,
+      "sha256": "631dec9bc65c50ff0955d5e10e830e18f17f66d09e994dada8995604e3c0caa7"
+    },
+    {
+      "file": "frontend-react/vendor-react.js",
+      "lines": 19,
+      "sha256": "0cbc6a39c00e17ba37fd421ad827a3003710e6da3883df3e605bca52db9caac9"
+    },
+    {
+      "file": "public/js/api-docs.js",
+      "lines": 13,
+      "sha256": "bdadd8395e0a6a1c8c76fe083fcc27ca779f5de3a53615d29a2fe835a3226934"
+    },
+    {
+      "file": "public/js/api.js",
+      "lines": 356,
+      "sha256": "0b185704505183f9d21762364ac3b7f6c9dcc0f947eb27d1d4ea00c09fe6d064"
+    },
+    {
+      "file": "public/js/app.js",
+      "lines": 448,
+      "sha256": "4bd15487b11b374dc6a8e74c5f850b9ee33d6a2850ef4eabece7f99d3dcf5fb0"
+    },
+    {
+      "file": "public/js/i18n.js",
+      "lines": 754,
+      "sha256": "7347187df6efef63972c05d0013bca780a6748b67333c227e364815ec29f3d61"
+    },
+    {
+      "file": "public/js/theme-bootstrap.js",
+      "lines": 10,
+      "sha256": "b8f1fe93f8a46fcdcd473ee1d7a49266fb119a1edcf528a47be046e05da8063c"
+    },
+    {
+      "file": "public/js/ui.js",
+      "lines": 808,
+      "sha256": "80b6179eb4383dbe6c2dedfc7cea97140d2da4561ec7754c8ba84825572d154d"
+    },
+    {
+      "file": "scripts/build-frontend.js",
+      "lines": 126,
+      "sha256": "b2bca5fca99863bea3ab29d088ed0045cd7a2c289f7abe8b1bb7b75c718bf640"
+    },
+    {
+      "file": "scripts/package-release.js",
+      "lines": 230,
+      "sha256": "6b25664af759165804107612c18a4de9c4f65dd12cef000dbe8641e122b7882a"
+    },
+    {
+      "file": "server/db.js",
+      "lines": 56,
+      "sha256": "aa6a7bb9c607198029a01dfb4b5563259911ab773aa4f1affb84375fb4f5f7ad"
+    },
+    {
+      "file": "server/index.js",
+      "lines": 294,
+      "sha256": "534069adf440c38729a7b40e3872dc6352b6a5a3836de17f359d9eb73d9a0d94"
+    },
+    {
+      "file": "server/lib/core.js",
+      "lines": 145,
+      "sha256": "3e000a73a5cbde71c68ec9254b3f181e71b424a2d20b2c32518bb25c465d4604"
+    },
+    {
+      "file": "server/lib/dates.js",
+      "lines": 78,
+      "sha256": "a7f5470e98d7b812447c964f32a8549ecd8d552b3e4a4e09bc9fd9fa8efe7042"
+    },
+    {
+      "file": "server/lib/kvkk.js",
+      "lines": 193,
+      "sha256": "b1ec0ebf705d29472d9a8a260d002377ec8abdd029b0b01794371b4e9ffa4d9e"
+    },
+    {
+      "file": "server/lib/license.js",
+      "lines": 137,
+      "sha256": "1cd7a338c9483b3d6d38d6be0484a8ffd88629683bb28cb2d6ee997b23df29b3"
+    },
+    {
+      "file": "server/lib/maintenance-lock.js",
+      "lines": 42,
+      "sha256": "1b88bf5d90b14b165494d67e6cd486a0138855dd492a2f256e9b4c686e0fbdb5"
+    },
+    {
+      "file": "server/lib/money.js",
+      "lines": 65,
+      "sha256": "7523c11ca1c1745b4df8daa578261727cc515e8eb1b9f04c3cb1b419a814ef86"
+    },
+    {
+      "file": "server/lib/openapi.js",
+      "lines": 1021,
+      "sha256": "9fad7ca9e362ca142c685d636c68bca38a260b6abea8386ea6bbad61e541170d"
+    },
+    {
+      "file": "server/lib/password-policy.js",
+      "lines": 22,
+      "sha256": "5ed8cbfcbf7cd4b8bade721c5267c07eea9b4a745dbe51852cbe2dd1dc71caa8"
+    },
+    {
+      "file": "server/lib/tenant.js",
+      "lines": 19,
+      "sha256": "5e5e0f8fda5231b03298624b63874d1ac23737878b2480abec93c33373c1766f"
+    },
+    {
+      "file": "server/lib/webhook-target.js",
+      "lines": 77,
+      "sha256": "9d4c732a1f1fdc5c4ef329a426cc170174c3c4d89c979ec1260ff5871149d8b0"
+    },
+    {
+      "file": "server/lib/webhooks.js",
+      "lines": 185,
+      "sha256": "7987bb6d79f70ea1a418cd59ff9f1c0fe57b8e352da916889fe34846a89f310e"
+    },
+    {
+      "file": "server/lib/zpl.js",
+      "lines": 73,
+      "sha256": "f55132a88a531bd248aa575af96fa8ab31579fd19d4e5218ae5f2f2c358160ba"
+    },
+    {
+      "file": "server/middleware/auth.js",
+      "lines": 100,
+      "sha256": "b0942ba7d9ac62d5ac4c96f2e01a24bf1eb38287e50ab2dc8a2d5d8aeaf67d70"
+    },
+    {
+      "file": "server/middleware/validate.js",
+      "lines": 143,
+      "sha256": "d961770190c29890045b5f020992b2d1537753f4bb37101a8c4f83e9f6ef1f38"
+    },
+    {
+      "file": "server/migrate.js",
+      "lines": 71,
+      "sha256": "4aa9943bc2b4e99920e28ec04efc52258690b7ad274cc58141422fb979d6007e"
+    },
+    {
+      "file": "server/migrations/001_initial_schema.js",
+      "lines": 793,
+      "sha256": "84d53b55a33be58c66c302ad2e9d38e8c4fdc3b1da12e2c9112cca7f072d3753"
+    },
+    {
+      "file": "server/migrations/002_einvoice.js",
+      "lines": 156,
+      "sha256": "35b32613effe6e95d3b7bc0f9995401922ca6db06494b3cf754cc755b7482d82"
+    },
+    {
+      "file": "server/migrations/003_planning.js",
+      "lines": 216,
+      "sha256": "83e7843f778eae330591150bf3aeefdda386e135487e0a88bb2f9b329adbe4d7"
+    },
+    {
+      "file": "server/migrations/004_import.js",
+      "lines": 74,
+      "sha256": "439b24f43cbeeec690baab6fe74fd871e7696b632040dcc39cba2c21c76afe54"
+    },
+    {
+      "file": "server/migrations/005_templates.js",
+      "lines": 140,
+      "sha256": "761a39be265b424e849682aeb6894c2e8f7f21da6b69925c4cf1ba97c545cb96"
+    },
+    {
+      "file": "server/migrations/006_multitenancy_prep.js",
+      "lines": 89,
+      "sha256": "b57a4a9fb8528722dbe1c7b31ffc6658c06bdaf16255800ec1c4023b34ad27c3"
+    },
+    {
+      "file": "server/migrations/007_scoped_uniqueness.js",
+      "lines": 111,
+      "sha256": "820fa7d43aba2595df647267f02324d029ff7877c2dafab601d00f0706b57a98"
+    },
+    {
+      "file": "server/migrations/008_accounting_bridge.js",
+      "lines": 48,
+      "sha256": "136fc2974d37305bb83d73c081b4dffcf9da62f67d5f96650008d8d90ec92fa9"
+    },
+    {
+      "file": "server/migrations/009_webhooks.js",
+      "lines": 46,
+      "sha256": "752739c9c74e99a1d4a57f5204f680992767610134ef272b8e30352a363724b8"
+    },
+    {
+      "file": "server/migrations/010_crm.js",
+      "lines": 57,
+      "sha256": "cee1496a5308519d7842af62d9d9929df150727a79810857ea732209ee07258c"
+    },
+    {
+      "file": "server/migrations/011_saved_reports.js",
+      "lines": 32,
+      "sha256": "ac66accffb3eacf91b2854bb9b27eb2368614b99ffb2efa25a5b7c066eadcb16"
+    },
+    {
+      "file": "server/migrations/012_webhook_retry.js",
+      "lines": 31,
+      "sha256": "48e92bb74c71f0382da1160def9f726bcb948d523dc503af95dbd36389eb03bf"
+    },
+    {
+      "file": "server/migrations/013_pivot_datasources.js",
+      "lines": 18,
+      "sha256": "faba33bc7d82945d8b1995fcc00ceac19fa3951bf2e1b40f11f3aba256f620d1"
+    },
+    {
+      "file": "server/migrations/014_support_and_visits.js",
+      "lines": 89,
+      "sha256": "b566cfce641d04b2eece3a57a8dd65ded9c9b2d5db2e27686757044b60dc4bd5"
+    },
+    {
+      "file": "server/migrations/015_invoice_return_reference.js",
+      "lines": 16,
+      "sha256": "402a59545977072d21260d8f2f1ff0dbda4f2572e110c05a57728ecc12b51a97"
+    },
+    {
+      "file": "server/migrations/016_kvkk_anonymization.js",
+      "lines": 24,
+      "sha256": "ba15cfa09e511ecf17da05261bcf1ce7286b5282374c15df11263bc21e6ec6f4"
+    },
+    {
+      "file": "server/migrations/017_remove_einvoice_module.js",
+      "lines": 46,
+      "sha256": "df6c5151c1487b12c4028946b0722d1f3096698337381f1631ed9886adee5836"
+    },
+    {
+      "file": "server/migrations/018_mobile_idempotency.js",
+      "lines": 14,
+      "sha256": "eb58ecb445c7860c601a823a44864fbe11b2a686d65defb70d4be1833fe87ada"
+    },
+    {
+      "file": "server/migrations/019_shipment_cancellation_and_lot_lineage.js",
+      "lines": 21,
+      "sha256": "c6c25e7f386f1f86d41293b27cf43feefd822e4e44e6f7f42230f04cff72e882"
+    },
+    {
+      "file": "server/migrations/020_purchase_line_fx_snapshot.js",
+      "lines": 21,
+      "sha256": "9c4d47f466babcaa06f5b154fd527c063cade6ad50448d5055e74744170726aa"
+    },
+    {
+      "file": "server/migrations/021_invoice_shipment_allocations.js",
+      "lines": 14,
+      "sha256": "a4fc33317bd843f5a989b028754f50756694e66972f4817c0b4339a119fb2fca"
+    },
+    {
+      "file": "server/migrations/022_landed_cost_allocations.js",
+      "lines": 22,
+      "sha256": "3dec26685bed163c56b264d8430429f81dc9e3b8e563ddc96f0800910e6cc3ee"
+    },
+    {
+      "file": "server/migrations/023_supplier_invoice_allocations.js",
+      "lines": 47,
+      "sha256": "4e0b2e5d2870181f99a50518320f5ada611519a00f43ddd991bcd85902f37a33"
+    },
+    {
+      "file": "server/migrations/024_webhook_outbox.js",
+      "lines": 24,
+      "sha256": "cc9a2f02c93a3cdc685bda6c6190902fdd787773422e679f18bae9734af85d3f"
+    },
+    {
+      "file": "server/migrations/025_invoice_payments_and_reconciliation.js",
+      "lines": 118,
+      "sha256": "1699fa183c7eb98f6d0e98587d3c32800ead0512b9e85c2f502ec38728cc7dd6"
+    },
+    {
+      "file": "server/migrations/026_item_identity_integrity.js",
+      "lines": 38,
+      "sha256": "c685ea7d44009a2079d558f1c887344bddc56b30e0492a64ce3885998a19b8b1"
+    },
+    {
+      "file": "server/migrations/027_financial_reversals_and_accounts.js",
+      "lines": 102,
+      "sha256": "274f5e2574a9fdfd7b69ab2d3e5667e1782b6df3479d9ef33e4aa3f97aedaef1"
+    },
+    {
+      "file": "server/migrations/028_notification_read_receipts.js",
+      "lines": 21,
+      "sha256": "9fe2cb772a954c6a1601e5af00d820dc2728135d03091bc455400f1bd480171e"
+    },
+    {
+      "file": "server/migrations/029_exact_money_minor_units.js",
+      "lines": 118,
+      "sha256": "2a3537b6afd583838b0529365d4ebe1bfdbaf8090f1e0752eca207bf193bcf94"
+    },
+    {
+      "file": "server/routes/accounting.js",
+      "lines": 60,
+      "sha256": "5dc6063a1812052612e78407bfa19ec646efafd566bc0dbabea608412dd18957"
+    },
+    {
+      "file": "server/routes/admin.js",
+      "lines": 387,
+      "sha256": "562bcb837fedba87a25ee55d9e7e2c9f0d33ae91687b3f1504ceb694f700fd83"
+    },
+    {
+      "file": "server/routes/auth.js",
+      "lines": 116,
+      "sha256": "533e85d83206f62c1f8e8b761943d3cd3ba7c4c89e827e06b2d696f2b1caf876"
+    },
+    {
+      "file": "server/routes/crm.js",
+      "lines": 211,
+      "sha256": "91cf7a51f2341a7820352ceedaae353a42221b4394d3b4aa4a93b1e555d4db9d"
+    },
+    {
+      "file": "server/routes/data-health.js",
+      "lines": 393,
+      "sha256": "1bb137e82522f8be9477174ebc23f29d3bd42fbbaa9db62a165287ca394c8e90"
+    },
+    {
+      "file": "server/routes/docs.js",
+      "lines": 16,
+      "sha256": "c421a742b9e24bb6044e21965b15ef2e3d5e896eb375fccdae8f70833e0883f3"
+    },
+    {
+      "file": "server/routes/documents.js",
+      "lines": 228,
+      "sha256": "6fca1858c7ec4c137de845dd6d632106a2eecd3973621196318baa19e7d6fc0d"
+    },
+    {
+      "file": "server/routes/import.js",
+      "lines": 176,
+      "sha256": "2fbd60fb700cd8dc9facf4c5b9cd69d6c5d1001000ff2495139392410a6896d0"
+    },
+    {
+      "file": "server/routes/items.js",
+      "lines": 365,
+      "sha256": "e4423124401b164d32a0e725ac5c6c8664292b6b876f9710fcb09451cc7d885a"
+    },
+    {
+      "file": "server/routes/labels.js",
+      "lines": 109,
+      "sha256": "6d043e8b7dfef39c55364033cd2bdfa74b126bed265a87ac23e2ad2adecc1446"
+    },
+    {
+      "file": "server/routes/notifications.js",
+      "lines": 86,
+      "sha256": "1b915e1c27573dfccd10f2c39604603be90bb5392a5fe81738797acce23732b3"
+    },
+    {
+      "file": "server/routes/planning.js",
+      "lines": 478,
+      "sha256": "6f32c8e8bbc902b0919637b2e4c4e23c8f29111cca576a58494ccbc5e04d4c9d"
+    },
+    {
+      "file": "server/routes/production.js",
+      "lines": 270,
+      "sha256": "9c503b39e3ea51fabd928366263989d23d01c05a3fc809514e02b4da9c906062"
+    },
+    {
+      "file": "server/routes/purchasing.js",
+      "lines": 1287,
+      "sha256": "4947455c17856c2097777f63f4ec847988757aeadef63f99835a179525ca7668"
+    },
+    {
+      "file": "server/routes/quality.js",
+      "lines": 511,
+      "sha256": "f6404f6847d31e88b53684c2d24584028322714e686cd078f8ffe0faab217956"
+    },
+    {
+      "file": "server/routes/reports.js",
+      "lines": 471,
+      "sha256": "af3ed10cce8b51807273de273f2c6b7e73a13451fa2d2589b32358cfe2b2835f"
+    },
+    {
+      "file": "server/routes/sales.js",
+      "lines": 597,
+      "sha256": "88f6cce9d499810ff9a57627ac99fe71ccf8d5bee464add75803f80e21aa6b68"
+    },
+    {
+      "file": "server/routes/search.js",
+      "lines": 63,
+      "sha256": "8a8234de817bca9e93cf6a6ea0a597c90cd6bc7a3b6ffcb9a0c673a70182a8ca"
+    },
+    {
+      "file": "server/routes/stock.js",
+      "lines": 296,
+      "sha256": "01d25c892c711e4600cbabd354a7e1a97ba90487f53656e5c3a29348d03354bd"
+    },
+    {
+      "file": "server/routes/support.js",
+      "lines": 224,
+      "sha256": "c5f8d0108cbd0b76efcdf44140a2140fb7b83dba739d16b87300e157cd954df3"
+    },
+    {
+      "file": "server/routes/templates.js",
+      "lines": 185,
+      "sha256": "f1e0db769e0f6214f00279a1f45ea143f32f1091ab1ffe6a526ae097895b2ea9"
+    },
+    {
+      "file": "server/routes/visits.js",
+      "lines": 145,
+      "sha256": "81bc05a81a201749106b2514ad0813a1ae975fc9aeb24c99ba2eda095741be69"
+    },
+    {
+      "file": "server/routes/webhooks.js",
+      "lines": 169,
+      "sha256": "5126a47a5579a14ea5a9a6ca064b2beb1548e465941bead16a1f5c01caa1d5e2"
+    },
+    {
+      "file": "server/scripts/backup.js",
+      "lines": 104,
+      "sha256": "bfca638bc891222d89084f569835387a6999855a446219af58567c1b1080dd88"
+    },
+    {
+      "file": "server/scripts/demo.js",
+      "lines": 14,
+      "sha256": "2d3e454ccb4ac9ce03fa029c662477e063c99c9efe6579115e5ac6eff77825d2"
+    },
+    {
+      "file": "server/scripts/dev.js",
+      "lines": 3,
+      "sha256": "317e5e54f56c39a5ac97641f327fa50b68b642dbf716c69d853c9a7e4a16cba4"
+    },
+    {
+      "file": "server/scripts/full-backup.js",
+      "lines": 206,
+      "sha256": "176a7d865509cf712d7dc81177cc2787148168d8a7c9b714ef6c5471d4393fbf"
+    },
+    {
+      "file": "server/scripts/license-generate.js",
+      "lines": 140,
+      "sha256": "f4acd1ed1023442929505677a7ccd865f990a385969fc2edc31aebddd249e358"
+    },
+    {
+      "file": "server/scripts/restore.js",
+      "lines": 210,
+      "sha256": "c22bf102d6528b2028154411f36f80a94830d48403c8f2b3f79e611cff19929f"
+    },
+    {
+      "file": "server/scripts/setup.js",
+      "lines": 204,
+      "sha256": "8f531095649406d9b1ff136c2d3b6622b0b23109bff50dce54e3ff9f3f228ac7"
+    },
+    {
+      "file": "server/scripts/upgrade.js",
+      "lines": 196,
+      "sha256": "15b1934cb75fbe1e41980d0349f629c355c739252b2fd384284683db297c5ab2"
+    },
+    {
+      "file": "server/seed.js",
+      "lines": 442,
+      "sha256": "e395f11d75978b7f45e30ba1c69513001db58b29599f477ecae5b0b026b5242b"
+    },
+    {
+      "file": "server/services/accounting-export.js",
+      "lines": 225,
+      "sha256": "d48f609ec6aad0a38199384cfcd0cf660321edba851f8bf7545eba5f3f117c50"
+    },
+    {
+      "file": "server/services/capacity.js",
+      "lines": 382,
+      "sha256": "b1ca454dd3794870d6d1c8e59abb59c3b66a6274522769b7134dbad0c2873d44"
+    },
+    {
+      "file": "server/services/costing.js",
+      "lines": 162,
+      "sha256": "729c5bba9d72125763caa24e1c616c03af95ad80729d65862edd80b69cc6e2b3"
+    },
+    {
+      "file": "server/services/counts.js",
+      "lines": 29,
+      "sha256": "30133c3fb9ce0facc05e06c965d94df729dc0a98fc7b5a42ebb67a590eb68b41"
+    },
+    {
+      "file": "server/services/customer-balance.js",
+      "lines": 31,
+      "sha256": "27f1117c8f192b1d4ed0d043500dd3f782c8481532bab3d15a79211f7bf7d67f"
+    },
+    {
+      "file": "server/services/data-health.js",
+      "lines": 540,
+      "sha256": "28b0124d5cbcfd325cdb680af79d990fa6cc33b842a993da5aeef65dcd280619"
+    },
+    {
+      "file": "server/services/data-retention.js",
+      "lines": 58,
+      "sha256": "97ca5e07690452d0dcf68845ec1c9b43c0986709a6a6f7934be700ed37eb58eb"
+    },
+    {
+      "file": "server/services/import-commit.js",
+      "lines": 434,
+      "sha256": "a068e519b32b90012f49ec918db50d218cdfdcc65963195b6a8ae47c31b77509"
+    },
+    {
+      "file": "server/services/import.js",
+      "lines": 554,
+      "sha256": "6fec95cebbb8b917cf46889472b45496fb988402a926fbe9a02e77703d272eba"
+    },
+    {
+      "file": "server/services/invoice-allocation.js",
+      "lines": 75,
+      "sha256": "1b8d16736d0361f4e8088f7599fa021694d998d92f6e64fe26f12bde334cbd94"
+    },
+    {
+      "file": "server/services/invoice-payments.js",
+      "lines": 244,
+      "sha256": "88eb0f64b2db58152c4207d67f7c8213efc357108eec689abb82e7f1e1eda936"
+    },
+    {
+      "file": "server/services/mrp.js",
+      "lines": 296,
+      "sha256": "c782812dcfc0c9da22d43a2a315711591fabc04d573f92985468793c1f71b753"
+    },
+    {
+      "file": "server/services/notifications.js",
+      "lines": 210,
+      "sha256": "000f77545a753ab3d2e4b975d37c046f3cd9303b85b1f32d81c450a3fed2fcda"
+    },
+    {
+      "file": "server/services/pivot.js",
+      "lines": 161,
+      "sha256": "66e3848d5968c6fded09443b8f629d9909f4f51a160848188bc42388fe0c06f4"
+    },
+    {
+      "file": "server/services/sales-orders.js",
+      "lines": 63,
+      "sha256": "07c768a8d6e4ed859f4d030be093f6bc259ccd185960bbf92f69dce3254acb8f"
+    },
+    {
+      "file": "server/services/stock.js",
+      "lines": 338,
+      "sha256": "62a251ac6e71c01d5619a2e42603b83148e82a74e82705cab4bb74c6ccf16b36"
+    },
+    {
+      "file": "server/services/traceability.js",
+      "lines": 137,
+      "sha256": "09045a011f14aa00afe674d9ccb17153bdd8ccecb45f8d9e1a64862a56c307a3"
+    },
+    {
+      "file": "server/types/better-sqlite3-shim.d.ts",
+      "lines": 62,
+      "sha256": "fe7ae59df178de35771aee89a76931d2440b36c615cbacd2792baf63bbac4cb3"
+    },
+    {
+      "file": "test/accounting-export.js",
+      "lines": 178,
+      "sha256": "49d0eb9bebdf9253a0a53188dad1396776c66e75e865815a335f29dee4b8f5dd"
+    },
+    {
+      "file": "test/approval-limit.js",
+      "lines": 79,
+      "sha256": "d955da250eafda1d4238c6333bd2eea6ac4dde8917d5b601e3a7a37ea84ccf7b"
+    },
+    {
+      "file": "test/audit-regressions.js",
+      "lines": 132,
+      "sha256": "c04b814b65bfcb296078d0c44b5d9aac1767b183390eecaf21afca35ca374421"
+    },
+    {
+      "file": "test/backup-restore.js",
+      "lines": 279,
+      "sha256": "29ecef80732f1ab214e3b8ed02724afbeabf0d8b80e54a840db896fd1ea10706"
+    },
+    {
+      "file": "test/barcode.js",
+      "lines": 155,
+      "sha256": "3052d7440200fcd37fe98dc4673b45631494cba934eaedf70168fb6c6a491187"
+    },
+    {
+      "file": "test/business-dates.js",
+      "lines": 78,
+      "sha256": "e16ee5c30b9854e95f58d0fd9de049dcefb77de0c9fbf0017b189a6994b25081"
+    },
+    {
+      "file": "test/concurrency-races.js",
+      "lines": 118,
+      "sha256": "cda62d78388ddc6a8dff5eeba51d86f49213e7f33b25cbe862cd874d592e14b3"
+    },
+    {
+      "file": "test/contract.js",
+      "lines": 196,
+      "sha256": "033044162d997a089bb2b4d561c95519f65a2e7f1b3590eac44c0eaeda9522f3"
+    },
+    {
+      "file": "test/crm.js",
+      "lines": 150,
+      "sha256": "91f354194d33ff6477f992f525faa9f5d57f564d683526daebeaed53bd45b472"
+    },
+    {
+      "file": "test/customer-readiness.js",
+      "lines": 148,
+      "sha256": "45af20c83a4821032c580abde816b64616605878970d29e0c62d13471ea3b759"
+    },
+    {
+      "file": "test/data-health.js",
+      "lines": 308,
+      "sha256": "cedd11c0fb8cf76b90cb4036fdfa504655dfc2e052dc4efff51352e46894d0d2"
+    },
+    {
+      "file": "test/dates.js",
+      "lines": 81,
+      "sha256": "c8be45629f14f2d02aec9ec66aee47390c4b9181b05d417b7ad30ed49e3c9543"
+    },
+    {
+      "file": "test/e2e-browser/accessibility-resilience.spec.js",
+      "lines": 74,
+      "sha256": "cb5216e1d8239c6815862756c92a446aad6603a0e9c240f6f2dcd71989a3bf54"
+    },
+    {
+      "file": "test/e2e-browser/admin-audit-log.spec.js",
+      "lines": 33,
+      "sha256": "5ea255fb75295d2ebf1adb476055e085f827f6646dff008fde81226c68e6656b"
+    },
+    {
+      "file": "test/e2e-browser/audit-regressions.spec.js",
+      "lines": 242,
+      "sha256": "a3246a19e3957a5fcef1afaab1a71e6655a1c71d1e83948e55dfae21e5c1a52f"
+    },
+    {
+      "file": "test/e2e-browser/counts-quality-role.spec.js",
+      "lines": 67,
+      "sha256": "dcb7dfd52600f94fea593c469deeb395b7d033679fa319398f93134f9e2c2633"
+    },
+    {
+      "file": "test/e2e-browser/crm.spec.js",
+      "lines": 51,
+      "sha256": "b2c6c8db80f8e4e3184bb47d7aefd8956a2d2215a8a12e61abb377bae9398e79"
+    },
+    {
+      "file": "test/e2e-browser/customer-readiness.spec.js",
+      "lines": 73,
+      "sha256": "2ecbad90fab0d4abb9a3c3a794d44417d11356f77b0a9ec753273a92b929409c"
+    },
+    {
+      "file": "test/e2e-browser/design-system.spec.js",
+      "lines": 151,
+      "sha256": "8d4ea5c14ed025bba69f886706d0e7749ac8b1813e4780f25d9fdf28350c30e9"
+    },
+    {
+      "file": "test/e2e-browser/global-search.spec.js",
+      "lines": 45,
+      "sha256": "8fc7509d4a168fbbb08f9d69e13a08654a368191d5829997419c150e67d0ee75"
+    },
+    {
+      "file": "test/e2e-browser/helpers.js",
+      "lines": 18,
+      "sha256": "4114299f09bcfe0ef78a1a046bd1f7e6ecd0f319c566d727757e63e60ce99515"
+    },
+    {
+      "file": "test/e2e-browser/items.spec.js",
+      "lines": 45,
+      "sha256": "4a9b1e9187829b7fce5eefb68c420ba9b03cf069f673901d83a989035fd51c4b"
+    },
+    {
+      "file": "test/e2e-browser/login.spec.js",
+      "lines": 51,
+      "sha256": "7e3fa380deee0bd9fb0d0c8f11062c08e4b3005a3a775760357f90c25a2fdb21"
+    },
+    {
+      "file": "test/e2e-browser/lots-traceability.spec.js",
+      "lines": 50,
+      "sha256": "d2215194ef226f5a82a7ef24d3925810f9e53309582e2092aac95418cb0945c6"
+    },
+    {
+      "file": "test/e2e-browser/password-change.spec.js",
+      "lines": 34,
+      "sha256": "938bd0319b986321cc233cef71dd78b0b507464e597292a81d4b9991c4fd9a6e"
+    },
+    {
+      "file": "test/e2e-browser/permission-matrix.spec.js",
+      "lines": 135,
+      "sha256": "bf466bc74649694b498c3702716c5dfd05af4c9f96021d5cb0be09a74de0de0c"
+    },
+    {
+      "file": "test/e2e-browser/print-output-content.spec.js",
+      "lines": 64,
+      "sha256": "9ae69f6ce5eeb6fa027d9ee49d8d2e77daee8a72803b2946b4ffc2d05489e707"
+    },
+    {
+      "file": "test/e2e-browser/purchasing-compare-quotes.spec.js",
+      "lines": 40,
+      "sha256": "d375b48ff45ba540b1db7262bd09b3763905a21b014c7ab8342b1f76cabc3ba7"
+    },
+    {
+      "file": "test/e2e-browser/purchasing-invoices.spec.js",
+      "lines": 58,
+      "sha256": "92705fc292f35156819eadc9e49eac9c9b06bb80642a2885f8d909ac0f48e57b"
+    },
+    {
+      "file": "test/e2e-browser/reset-and-start.js",
+      "lines": 15,
+      "sha256": "9e956683f2c603de426123874a5a6e55b16a869bae1b1aa51655c2bb400723c4"
+    },
+    {
+      "file": "test/e2e-browser/settlement-and-paging.spec.js",
+      "lines": 86,
+      "sha256": "d7b4db328c4274143ed51af2f594b36b1c37db7ef2d66c5e393ae6a321d8bb09"
+    },
+    {
+      "file": "test/e2e.js",
+      "lines": 318,
+      "sha256": "40239b57992cbcdf7eda6a6f75837bff0f23c0e62054b3d0968d813f121ca8d8"
+    },
+    {
+      "file": "test/email.js",
+      "lines": 229,
+      "sha256": "f0f611e92eaad090f2484ac5eb44d44e1d007ac0949d34f83ef636500a4dbd17"
+    },
+    {
+      "file": "test/excel-compatibility.js",
+      "lines": 49,
+      "sha256": "3db8bd3132ee2dd9cb752f383e980d7c0abf20ace892cac77d45b7d44f97b5a5"
+    },
+    {
+      "file": "test/faz0-verify.js",
+      "lines": 25,
+      "sha256": "82efbb8ed22da5dc4bc877dc3a165dcbbecf8ac880b553abc9508780ec46a4cd"
+    },
+    {
+      "file": "test/faz0-verify/b1a-sales.js",
+      "lines": 298,
+      "sha256": "12457a3452f1acdeb4ee80816fa0f71ae89c63865d46a88bc79891780fa5c0c1"
+    },
+    {
+      "file": "test/faz0-verify/b1b-stock.js",
+      "lines": 427,
+      "sha256": "1d70dea3ad0061ea21e9d5e52901d590327427ac9647fe43df76a484af059d1a"
+    },
+    {
+      "file": "test/faz0-verify/b2-purch-auth.js",
+      "lines": 410,
+      "sha256": "fb2def4972fc162f656067dcbfa2c264667f5fe430fd8c88a6784559b8f27546"
+    },
+    {
+      "file": "test/faz0-verify/b3-sweep.js",
+      "lines": 161,
+      "sha256": "8b720f205cdae5c1192bfcab603c14541e6c63ce4309add04d904d83e3b64d76"
+    },
+    {
+      "file": "test/faz0-verify/b4a-misc.js",
+      "lines": 282,
+      "sha256": "4ba0114b58d374157e4abfde4e44d9e0ced4d49543ee99965914f8fd14868716"
+    },
+    {
+      "file": "test/faz0-verify/b4b-crm.js",
+      "lines": 162,
+      "sha256": "14fba1842da08b1ed3bd70f53426ccbbb7f88740103dab84b91c32bb9cd70039"
+    },
+    {
+      "file": "test/faz0-verify/b4c-ops.js",
+      "lines": 360,
+      "sha256": "b86035f196a34b949a4e63c630395e79e96d07d748e4ed94858cb77699e1bec4"
+    },
+    {
+      "file": "test/faz0-verify/inv.js",
+      "lines": 60,
+      "sha256": "51b1ed0071dd49d92386c0f8a9c17d17b771c7770136e7f4fcd72748f55d34aa"
+    },
+    {
+      "file": "test/faz0-verify/lib.js",
+      "lines": 111,
+      "sha256": "801ba22ebb16c9e1e7a33d5a0734a4129e07d42815134eaca1bdbe6af944799c"
+    },
+    {
+      "file": "test/finance-integrity.js",
+      "lines": 211,
+      "sha256": "50c68af9a8a5825a34f5c0ce97353cd0499b39502ace2761ea9ce58a3a8d0d5e"
+    },
+    {
+      "file": "test/helpers/sandbox.js",
+      "lines": 34,
+      "sha256": "f1802af0a7a1e54ff678543b5e2badc788226676317b60962303b534a82f8a76"
+    },
+    {
+      "file": "test/import.js",
+      "lines": 420,
+      "sha256": "afa29802b5f924e72a9fb9c3f83237da648bd07167642529754edddf82b50560"
+    },
+    {
+      "file": "test/installer-health.js",
+      "lines": 56,
+      "sha256": "4e8805a7bd6a39f126fadc39f9117737e30222967c3c0ab89d652bd2208bc370"
+    },
+    {
+      "file": "test/invoice-settlement.js",
+      "lines": 274,
+      "sha256": "313edf2c3bc79eea78ba8eaeb02c061f29426a103730e54c27f0cdb1bb319408"
+    },
+    {
+      "file": "test/kvkk.js",
+      "lines": 165,
+      "sha256": "c0182f0fb611dcac20adfb787e2d8ddaa4b730f7ccb8d45fce7fafdc75c165ec"
+    },
+    {
+      "file": "test/labels.js",
+      "lines": 114,
+      "sha256": "68d47e5f00b3ef9a56bf78e0c193c065725023ab75927d07dd0ac5b4af2a42b2"
+    },
+    {
+      "file": "test/license.js",
+      "lines": 188,
+      "sha256": "cd957b057d9afb17b56134b8541f52ee80e22afc5185c582e1a51431290d37bd"
+    },
+    {
+      "file": "test/load.js",
+      "lines": 203,
+      "sha256": "9e69542515e120ce9708d5cf587f45dbdfad1dc24ac68ac1d5259c62266d5b99"
+    },
+    {
+      "file": "test/maintenance-safety.js",
+      "lines": 51,
+      "sha256": "4c33967ad11af2ce054431b7ee88c1ae2d827bc803a50a970c2127fcaeddf66e"
+    },
+    {
+      "file": "test/money.js",
+      "lines": 15,
+      "sha256": "be0f04974bd25154a74db1c2ca459c95ac4f8af00991f46cc30edac096e6dab7"
+    },
+    {
+      "file": "test/multitenancy.js",
+      "lines": 212,
+      "sha256": "47455079f2f28e04dc8e71b4f25b87035f2ade9f9c142afe7540b6889e11abc4"
+    },
+    {
+      "file": "test/openapi.js",
+      "lines": 100,
+      "sha256": "2eb79b8b148f13eced3a2a98c28ad1388e21aaa4694847fb9f54521e95de22a7"
+    },
+    {
+      "file": "test/pilot-flow.js",
+      "lines": 153,
+      "sha256": "a6ef5856336cc5086de1fe06e11ddbdd3d8aa754b76a68801d4076b10107f0ce"
+    },
+    {
+      "file": "test/pivot.js",
+      "lines": 139,
+      "sha256": "c95fe1943f96f0ea2d3568672d255d175c0b8c683871b9b1bb4773defb92e88f"
+    },
+    {
+      "file": "test/planning-integrity.js",
+      "lines": 165,
+      "sha256": "86096711390894ff7d274ab1c223fcc0d696925e4173e712873edd27738a6f8b"
+    },
+    {
+      "file": "test/planning.js",
+      "lines": 344,
+      "sha256": "14e10d826b7088533828676ef91cd4816bd1e145c29d317c54d9cbe99590db14"
+    },
+    {
+      "file": "test/proxy-rate-limit.js",
+      "lines": 92,
+      "sha256": "7146f73c8604947b6b2b616aa6089d445135482b7baad60579181addc584a79d"
+    },
+    {
+      "file": "test/release-hardening.js",
+      "lines": 99,
+      "sha256": "51fbf20c3e43aa48132ec71741a7363a78a8d700c298b8acc913d3abaf9d0b4a"
+    },
+    {
+      "file": "test/release-package.js",
+      "lines": 82,
+      "sha256": "b139a9717c5eb400dc60b331fdbbae56b2c5207434a845a33be02a464a9a14dc"
+    },
+    {
+      "file": "test/run-all.js",
+      "lines": 144,
+      "sha256": "895280b5bb431ff4f7a6320fb23460348557f921f667c4e00ea096ffaf1d05a2"
+    },
+    {
+      "file": "test/sandbox-safety.js",
+      "lines": 17,
+      "sha256": "d9f3708bff37b8ff51216d7ae486ac629e943d85e2253bde799460c693270e81"
+    },
+    {
+      "file": "test/search.js",
+      "lines": 85,
+      "sha256": "03f88ca5ef1403d7ced864a7be7b520876bcfcd3aa710abb494f2622b219328b"
+    },
+    {
+      "file": "test/security.js",
+      "lines": 488,
+      "sha256": "761e8171c562d80ab96c6ae653a7a67596c90bb1988d0eb24c550b7dc2e36e70"
+    },
+    {
+      "file": "test/setup-upgrade.js",
+      "lines": 240,
+      "sha256": "d49261fdd11a82d24bf862525dcea9575bf61bfde71ba988917383f212618bc4"
+    },
+    {
+      "file": "test/stock-integrity.js",
+      "lines": 177,
+      "sha256": "4371994cbb68f2d683b7a4ae6de18c8da9a1a3870fc37f7e0a312d50c401b3ac"
+    },
+    {
+      "file": "test/support.js",
+      "lines": 150,
+      "sha256": "78acfd25f079a8863f366782386d2ad3b31747d95ee7e9ff2c004b86f1cf6217"
+    },
+    {
+      "file": "test/templates.js",
+      "lines": 207,
+      "sha256": "f047e01d0f0b6d5f7254c4d5eb2d128c747d9e0a811d532bb7a59dbeffda9bf9"
+    },
+    {
+      "file": "test/ui-smoke.js",
+      "lines": 325,
+      "sha256": "1e24c28f651706dd543696a8937e15f172f7aa113a51ae45c8872baa5efd4d48"
+    },
+    {
+      "file": "test/visits.js",
+      "lines": 116,
+      "sha256": "1c5c5c34ada6d8e157a30d9597bf77a4ac538d823ba176bc7f2b8dcccaf9b916"
+    },
+    {
+      "file": "test/visual-audit.js",
+      "lines": 187,
+      "sha256": "b908a129531404268a4cfaf67c7c59d97e7b57cb5a95e886dbbcd90ae672c7fb"
+    },
+    {
+      "file": "test/webhooks.js",
+      "lines": 220,
+      "sha256": "bef51fea3d9c9d64f596d08f81a749bb57355f10df8a0a919625f1de7232d109"
+    },
+    {
+      "file": "test/windows-installer.js",
+      "lines": 69,
+      "sha256": "ae7ea3225ed8af6ceb7b015c83552eab9564cb6dca043a8699b698d4e9845aa3"
+    },
+    {
+      "file": "windows/installer-helper.js",
+      "lines": 111,
+      "sha256": "bc8c382f059b58ec0db9a8076dfa9c3b6963ed720a506863f54987e5788dc6ce"
+    },
+    {
+      "file": "windows/kaldir.ps1",
+      "lines": 20,
+      "sha256": "1864ed13fb41ce2cf57b1f459599dcaa96693aadfa7ae80b8adb933f58e6db2b"
+    },
+    {
+      "file": "windows/kurulum.ps1",
+      "lines": 184,
+      "sha256": "4aebc37d776035e58440be544d08c7659cbf9ebc747e1acd11bd8a9adf338a23"
+    },
+    {
+      "file": "windows/run-server.cmd",
+      "lines": 19,
+      "sha256": "87e955937e996c9ee06e3db373189849688e730441ed3cbe849afc69df8f30af"
+    }
+  ]
+}

@@ -522,7 +522,7 @@ router.post('/orders', requirePermission('purchase.write'), validate(poSchema), 
       });
       const poId = uuid();
       const no = nextNumber('purchase_order', 'SA');
-      const date = b.date || new Date().toISOString().slice(0, 10);
+      const date = b.date || toLocalDateStr();
       // Lock the FX rate at order date so later rate edits never revalue this order
       const rate = fxRate(b.currency, date);
 

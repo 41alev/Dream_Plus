@@ -73,7 +73,10 @@ function updateAverageCost(itemId, inboundQty, inboundUnitCostBase) {
 /** @param {{itemId: string|number, warehouseId: string|number, qty: number, lotNo?: string, serialNo?: string, expiryDate?: string, unitCostBase?: number, status?: string, sourceType?: string, sourceId?: string|number, supplierId?: string|number, note?: string, userId?: string|number}} input */
 function receiveLot({ itemId, warehouseId, qty, lotNo, serialNo, expiryDate, unitCostBase, status = 'available',
                       sourceType, sourceId, supplierId, note, userId }) {
-  if (!(qty > 0)) throw new AppError('Miktar sıfırdan büyük olmalı / Quantity must be positive');
+  if (!Number.isFinite(qty) || qty <= 0) throw new AppError('Miktar sonlu ve sıfırdan büyük olmalı / Quantity must be finite and positive', 422);
+  if (unitCostBase != null && (!Number.isFinite(unitCostBase) || unitCostBase < 0)) {
+    throw new AppError('Geçersiz birim maliyet / Invalid unit cost', 422);
+  }
   const item = db.prepare('SELECT id, name, unit, is_lot_tracked, shelf_life_days FROM items WHERE id = ?').get(itemId);
   if (!item) throw new AppError('Ürün bulunamadı / Item not found', 404);
 
@@ -216,7 +219,7 @@ function transferLot({ lotId, targetWarehouseId, qty, note, userId }) {
     throw new AppError('Hedef depo mevcut depo ile aynı olamaz / Target warehouse must differ');
   }
   const moveQty = qty != null ? Number(qty) : lot.qty;
-  if (moveQty <= 0 || moveQty > lot.qty + 1e-9) throw new AppError('Geçersiz miktar / Invalid quantity');
+  if (!Number.isFinite(moveQty) || moveQty <= 0 || moveQty > lot.qty + 1e-9) throw new AppError('Geçersiz miktar / Invalid quantity');
 
   const item = db.prepare('SELECT name FROM items WHERE id = ?').get(lot.item_id);
   const fromWh = db.prepare('SELECT name FROM warehouses WHERE id = ?').get(lot.warehouse_id);
@@ -250,7 +253,9 @@ function transferLot({ lotId, targetWarehouseId, qty, note, userId }) {
 }
 
 /** Manual adjustment (used by physical counts and corrections). */
+/** @param {{lotId: string, newQty: number, reason?: string, userId?: string|number, refType?: string, refId?: string|number}} input */
 function adjustLot({ lotId, newQty, reason, userId, refType, refId }) {
+  if (!Number.isFinite(newQty) || newQty < 0) throw new AppError('Geçersiz miktar / Invalid quantity', 422);
   const lot = db.prepare('SELECT * FROM stock_lots WHERE id = ?').get(lotId);
   if (!lot) throw new AppError('Parti bulunamadı / Lot not found', 404);
   const delta = Number(newQty) - lot.qty;
@@ -267,6 +272,7 @@ function adjustLot({ lotId, newQty, reason, userId, refType, refId }) {
   });
 
   recalcItemQty(lot.item_id);
+  if (lot.status === 'available') recalcAverageCost(lot.item_id);
   return delta;
 }
 

@@ -5,6 +5,7 @@ const { companyIdOf } = require('../lib/tenant');
 const { requireAuth, requirePermission } = require('../middleware/auth');
 const { validate, validatePartial, validateQuery, z, pageQuery, currency } = require('../middleware/validate');
 const stock = require('../services/stock');
+const { today } = require('../lib/dates');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -71,7 +72,11 @@ router.get('/', validateQuery(listQuery), (req, res) => {
   if (q.origin) { where.push('i.origin = ?'); params.push(q.origin); }
   if (q.itemType) { where.push('i.item_type = ?'); params.push(q.itemType); }
   if (q.warehouseId) { where.push('i.default_warehouse_id = ?'); params.push(q.warehouseId); }
-  if (q.lowStock) where.push('i.min_stock > 0 AND i.qty_cache <= i.min_stock');
+  if (q.lowStock) {
+    where.push(`i.min_stock > 0 AND COALESCE((SELECT SUM(sl.qty) FROM stock_lots sl
+      WHERE sl.item_id=i.id AND sl.status='available' AND (sl.expiry_date IS NULL OR sl.expiry_date>=?)),0) <= i.min_stock`);
+    params.push(today());
+  }
   if (q.q) {
     where.push('(i.name LIKE ? OR i.code LIKE ? OR i.barcode LIKE ?)');
     const like = `%${q.q}%`; params.push(like, like, like);

@@ -76,13 +76,25 @@ function needsSetup() {
 async function waitHealth() {
   loadEnv();
   const port = arg('port', process.env.PORT || '3000');
-  const deadline = Date.now() + Number(arg('timeout', '90')) * 1000;
+  const timeoutSeconds = Number(arg('timeout', '90'));
+  if (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535 ||
+      !Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0 || timeoutSeconds > 600) {
+    throw new Error('Geçersiz sağlık kontrolü portu veya süresi / Invalid health check port or timeout');
+  }
+  const expectedVersion = require('../package.json').version;
+  const deadline = Date.now() + timeoutSeconds * 1000;
   while (Date.now() < deadline) {
     try {
-      const res = await fetch(`http://127.0.0.1:${port}/health`);
-      if (res.ok) { console.log(`ok http://localhost:${port}`); return; }
+      const res = await fetch(`http://127.0.0.1:${port}/health`, {
+        signal: AbortSignal.timeout(Math.max(1, Math.min(3000, deadline - Date.now()))), redirect: 'error'
+      });
+      const health = res.ok ? await res.json() : null;
+      if (health?.status === 'ok' && health.db === 'connected' && health.pendingMigrations === 0 && health.version === expectedVersion) {
+        console.log(`ok http://localhost:${port}`); return;
+      }
     } catch { /* not up yet */ }
-    await new Promise(r => setTimeout(r, 1000));
+    const remaining = deadline - Date.now();
+    if (remaining > 0) await new Promise(r => setTimeout(r, Math.min(1000, remaining)));
   }
   console.error(`Sunucu ${port} portunda yanıt vermedi / server did not respond`);
   process.exit(1);

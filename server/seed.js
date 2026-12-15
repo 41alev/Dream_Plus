@@ -3,7 +3,8 @@ const db = require('./db');
 const { uuid } = require('./lib/core');
 
 const DAY = 86400000;
-const dstr = (offsetDays = 0) => new Date(Date.now() + offsetDays * DAY).toISOString().slice(0, 10);
+const { today, addDays } = require('./lib/dates');
+const dstr = (offsetDays = 0) => addDays(today(), offsetDays);
 
 function seedIfEmpty() {
   const already = db.prepare('SELECT COUNT(*) c FROM users').get().c;

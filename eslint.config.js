@@ -33,6 +33,12 @@ module.exports = [
     languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: { ...globals.node } }
   },
   {
+    files: ['.ai-team/checks/**/*.cjs'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: { ...globals.node } },
+    // Older audit scripts declare their Node globals in comments as well.
+    rules: { 'no-redeclare': ['error', { builtinGlobals: false }] }
+  },
+  {
     files: ['server/**/*.js', 'test/**/*.js', 'docs/**/kanitlar/*.cjs'],
     languageOptions: {
       ecmaVersion: 2022,
@@ -95,6 +101,6 @@ module.exports = [
     // kaynak dosya değil, düzenlenmez (bkz. CLAUDE.md §54). Kaynağı
     // frontend-react/**/*.jsx zaten lint ediliyor.
     // Historical audit evidence is immutable; lint maintained application/tests.
-    ignores: ['node_modules/**', 'data/**', 'public/dist/**', 'public/vendor/**', 'release/**', 'docs/**/kanitlar/**']
+    ignores: ['node_modules/**', 'data/**', 'public/dist/**', 'public/vendor/**', 'release/**', 'docs/**/kanitlar/**', '.ai-team/cache/**']
   }
 ];

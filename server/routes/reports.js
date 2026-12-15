@@ -26,21 +26,24 @@ router.get('/summary', (req, res) => {
   const blockedValue = db.prepare("SELECT COALESCE(SUM(qty*unit_cost),0) v FROM stock_lots WHERE status IN ('blocked','rejected')").get().v;
 
   const items = db.prepare(`SELECT i.id, i.name, i.unit, i.min_stock, i.qty_cache, i.category, i.origin,
+    COALESCE((SELECT SUM(sl.qty) FROM stock_lots sl WHERE sl.item_id=i.id AND sl.status='available'
+      AND (sl.expiry_date IS NULL OR sl.expiry_date>=?)),0) AS usable_qty,
     w.name AS warehouse FROM items i LEFT JOIN warehouses w ON w.id = i.default_warehouse_id
-    WHERE i.is_active = 1 AND i.deleted_at IS NULL`).all();
+    WHERE i.is_active = 1 AND i.deleted_at IS NULL`).all(todayStr());
 
   // Same rule as the notification job: only items with a critical level set (RP-03).
-  const lowStock = items.filter(i => i.min_stock > 0 && i.qty_cache <= i.min_stock);
-  const outOfStock = items.filter(i => i.qty_cache <= 0);
+  const lowStock = items.filter(i => i.min_stock > 0 && i.usable_qty <= i.min_stock);
+  const outOfStock = items.filter(i => i.usable_qty <= 0);
 
   const warnDays = Number(db.prepare("SELECT value FROM settings WHERE key='expiryWarningDays'").get()?.value || 30);
   const expiring = db.prepare(`SELECT sl.*, i.name AS item_name, i.unit FROM stock_lots sl JOIN items i ON i.id = sl.item_id
     WHERE sl.status IN ('available','quarantine') AND sl.qty > 0 AND sl.expiry_date IS NOT NULL AND sl.expiry_date <= ?
     ORDER BY sl.expiry_date`).all(addDays(todayStr(), warnDays));
 
-  const pendingPO = db.prepare(`SELECT COALESCE(SUM((pi.qty - pi.received_qty) * pi.price * po.fx_rate),0) v
+  const pendingPO = db.prepare(`SELECT COALESCE(SUM(MAX(0, pi.qty - pi.received_qty) * pi.price * pi.fx_rate),0) v,
+    SUM(CASE WHEN pi.qty>pi.received_qty AND pi.price>0 AND pi.fx_rate IS NULL THEN 1 ELSE 0 END) unpriced
     FROM po_items pi JOIN purchase_orders po ON po.id = pi.po_id
-    WHERE po.status IN ('approved','partially_received')`).get().v;
+    WHERE po.status IN ('approved','partially_received')`).get();
 
   const overduePO = db.prepare(`SELECT COUNT(*) c FROM purchase_orders
     WHERE status IN ('approved','partially_received') AND expected IS NOT NULL AND expected < ?`).get(todayStr()).c;
@@ -72,7 +75,8 @@ router.get('/summary', (req, res) => {
     lowStockCount: lowStock.length,
     outOfStockCount: outOfStock.length,
     expiringCount: expiring.length,
-    pendingPOTotalTRY: Math.round(pendingPO),
+    pendingPOTotalTRY: Math.round(pendingPO.v),
+    pendingPOUnpricedLineCount: pendingPO.unpriced || 0,
     overduePOCount: overduePO,
     openNCRCount: openNCRs,
     pendingInspectionCount: pendingInspections,
@@ -83,7 +87,8 @@ router.get('/summary', (req, res) => {
     categoryValue: categoryValue.map(c => ({ category: c.category, value: Math.round(c.value) })),
     originBreakdown,
     statusBreakdown,
-    lowStockList: lowStock.slice(0, 50).map(i => ({ id: i.id, name: i.name, warehouse: i.warehouse, qty: i.qty_cache, unit: i.unit, minStock: i.min_stock })),
+    lowStockList: lowStock.slice(0, 50).map(i => ({ id: i.id, name: i.name, warehouse: i.warehouse,
+      qty: i.usable_qty, physicalQty: i.qty_cache, unit: i.unit, minStock: i.min_stock })),
     expiringList: expiring.slice(0, 50).map(l => ({
       lotId: l.id, itemName: l.item_name, lotNo: l.lot_no, qty: l.qty, unit: l.unit,
       expiryDate: l.expiry_date, daysLeft: Math.floor((new Date(l.expiry_date).getTime() - Date.now()) / DAY), status: l.status

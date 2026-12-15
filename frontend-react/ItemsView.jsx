@@ -476,7 +476,7 @@ export default function ItemsView() {
         { key: 'qty', label: t('available'), num: true, render: r => `${num(r.usableQty ?? r.qty)} <span style="color:var(--text-faint);font-size:11px">${esc(r.unit)}</span>${(r.usableQty ?? r.qty) < r.qty ? `<div class="sub-line">${UI.getLang() === 'tr' ? 'Fiziksel' : 'Physical'}: ${num(r.qty)}</div>` : ''}` },
         { key: 'quarantineQty', label: t('quarantine'), num: true, render: r => r.quarantineQty ? `<span style="color:var(--accent)">${num(r.quarantineQty)}</span>` : '—' },
         { key: 'avgCost', label: t('avgCost'), num: true, render: r => '₺' + num(r.avgCost, 2) },
-        { key: 'status', label: t('status'), render: r => UI.stockStatus(r.qty, r.minStock) },
+        { key: 'status', label: t('status'), render: r => UI.stockStatus(r.usableQty ?? r.qty, r.minStock) },
         { key: 'act', label: t('actions'), render: r => `<div class="row-actions">
             ${can('write') ? `<button class="icon-btn ok" data-in="${esc(r.id)}" title="${UI.getLang() === 'tr' ? 'Stok girişi' : 'Stock in'}">${UI.icon(UI.ICONS.plus)}</button>` : ''}
             ${can('write') ? `<button class="icon-btn" data-label="${esc(r.id)}" title="${UI.getLang() === 'tr' ? 'Etiket yazdır' : 'Print label'}">${UI.icon(UI.ICONS.print)}</button>` : ''}

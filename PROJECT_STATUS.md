@@ -1,5 +1,36 @@
 # PROJECT_STATUS.md
 
+## 15 Aralık 2026 — 2.0.4, müşteri gösterimi öncesi yeniden denetim (Codex)
+
+Kaynak başlangıcı `f55dec5`. Ödeme ters kaydı anahtar çakışması (müşteri ve
+tedarikçi), sayım maliyeti, geçersiz stok miktarı, gece yarısı belge tarihi,
+takvim günü/DST, üretim ekranının kaybettiği genel gider, ihtiyaç/panel hata
+durumları, tarihi geçmiş stokla gizlenen eksiklik, karışık para biriminde
+panel tutarı, ihtiyaç gününe göre MRP parti ömrü, sayfalama ve kurulum sağlık
+kontrolü düzeltildi. Kritik panel satırından filtreli ürüne geçiş eklendi.
+Genel gider mevcut API sözleşmesine uygun **TL tutarıdır**; geçmişte 0
+kaydedilen giderler veya eski yanlış tarihler sessizce değiştirilmedi.
+
+Bağımlılık duyuruları tekrar incelendi; Excel alt zinciri ve kilitteki
+minimatch/cross-spawn düzeltildi. Uyumsuz Archiver 7 denemesi bırakıldı;
+5.3.2 API'si korundu. Gerçek streaming XLSX ve ZIP/glob sınır testleri var.
+
+**Doğrulama:** build/typecheck/lint PASS; **47/47 test paketi**;
+**Chromium 69/69, Firefox 69/69, WebKit 69/69**; geliştirme dahil npm audit
+**0 bilinen açık**. Temiz 2.0.4 production paketi: npm ci, setup, health,
+giriş, yazma, tam DB+dosya backup/restore ve tekrar okuma PASS. Gerçek müşteri
+verisi veya `.env` değiştirilmedi; `.claude/` kullanıcı çalışması korundu.
+
+**Sınırlar:** Bütün kaynak satırlarının bağımsız elle denetlendiği veya
+rakiplerden üstünlüğün ölçüldüğü iddia edilmez. Müşteri hacmi/rolleriyle
+pilot, gerçek Windows hizmeti/reboot, TLS ve tesis dışı kurtarma kabulü
+gereklidir. Bu tur Linux/Docker/Node 22 ve uzak CI çalıştırılmadı. Merkezi
+`ORTAK_AI.md` hedefi bu makinede yok; ortak model onayı alınmış sayılmadı.
+
+Bulgu–düzeltme–kanıt eşlemesi ve önceki başarısız koşular:
+[`DENETIM-2026-12-15.md`](docs/DENETIM-2026-12-15.md).
+Gösterim akışı: [`MUSTERI-SUNUM-SENARYOSU.md`](docs/MUSTERI-SUNUM-SENARYOSU.md).
+
 ## 16 Kasım 2026 — bakım turu: CI, bağımlılıklar, tip borcu, tek tık Windows kurulumu (Claude)
 
 **Kapsam:** Uzak CI 10 Ekim'den beri kırmızıydı. Nedeni: Firefox ve WebKit tek

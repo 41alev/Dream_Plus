@@ -84,8 +84,13 @@ function toBase(amount, currency, dateStr) {
 
 /** Standard paged list helper: returns { data, page, pageSize, total }. */
 function paginate(query, params, page = 1, pageSize = 50, countQuery = null) {
-  const p = Math.max(1, Number(page) || 1);
-  const size = Math.min(500, Math.max(1, Number(pageSize) || 50));
+  const p = Number(page);
+  const size = Number(pageSize);
+  if (!['string', 'number'].includes(typeof page) || !['string', 'number'].includes(typeof pageSize) ||
+      !Number.isSafeInteger(p) || p < 1 || !Number.isSafeInteger(size) || size < 1 || size > 500 ||
+      !Number.isSafeInteger(p * size)) {
+    throw new AppError('Geçersiz sayfa veya sayfa boyutu / Invalid page or page size', 422);
+  }
   const offset = (p - 1) * size;
   const rows = db.prepare(`${query} LIMIT ? OFFSET ?`).all(...params, size, offset);
   const cq = countQuery || `SELECT COUNT(*) c FROM (${query})`;

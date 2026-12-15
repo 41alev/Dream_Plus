@@ -121,8 +121,10 @@ function runMrp({ horizonDays, userId, notes } = {}) {
       if (!inHorizon.length) continue;
 
       // Eldeki: kullanılabilir ve son kullanma tarihi geçmemiş partiler (K-01).
-      const onHand = db.prepare(`SELECT COALESCE(SUM(qty),0) q FROM stock_lots
-        WHERE item_id = ? AND status='available' AND (expiry_date IS NULL OR expiry_date >= ?)`).get(item.id, today).q;
+      const lots = db.prepare(`SELECT qty,expiry_date FROM stock_lots
+        WHERE item_id = ? AND status='available' AND qty>0 AND (expiry_date IS NULL OR expiry_date >= ?)
+        ORDER BY (expiry_date IS NULL),expiry_date,received_at`).all(item.id, today);
+      const onHand = lots.reduce((sum, lot) => sum + lot.qty, 0);
 
       // Zaman fazlı arz: onaylı/taslak satın alma kalanları beklenen tarihte,
       // açık üretim emirlerinin kalan çıktısı termin tarihinde gelir.
@@ -144,10 +146,27 @@ function runMrp({ horizonDays, userId, notes } = {}) {
         : (db.prepare('SELECT lead_time_days FROM suppliers WHERE id = ?').get(item.default_supplier_id)?.lead_time_days || 7);
 
       let planned = 0;
+      let expiredUnconsumed = 0;
       for (const needDate of byDate) {
+        // Only the unused remainder can expire. Earlier demand consumes FEFO,
+        // so a lot used before expiry must not become another shortage later.
+        for (const lot of lots) {
+          if (lot.expiry_date && lot.expiry_date < needDate) {
+            expiredUnconsumed += lot.qty;
+            lot.qty = 0;
+          }
+        }
         const demandToDate = inHorizon.filter(r => r.date <= needDate).reduce((s, r) => s + r.qty, 0);
-        const supplyToDate = onHand + supply.filter(r => r.date <= needDate).reduce((s, r) => s + r.qty, 0);
+        const usableOnHand = onHand - expiredUnconsumed;
+        const supplyToDate = usableOnHand + supply.filter(r => r.date <= needDate).reduce((s, r) => s + r.qty, 0);
         const shortfall = demandToDate + safety - supplyToDate - planned;
+        let consume = inHorizon.filter(r => r.date === needDate).reduce((sum, r) => sum + r.qty, 0);
+        for (const lot of lots) {
+          const take = Math.min(lot.qty, consume);
+          lot.qty -= take;
+          consume -= take;
+          if (consume <= 0) break;
+        }
         if (shortfall <= 0.0001) continue;
 
         const suggestedQty = applyLotSizing(shortfall, item);
@@ -163,7 +182,7 @@ function runMrp({ horizonDays, userId, notes } = {}) {
         suggestions.push({
           itemId: item.id, itemName: item.name, level,
           type: item.procurement_type === 'make' ? 'make' : 'buy',
-          gross: demandToDate, onHand, onOrder: supplyToDate - onHand,
+          gross: demandToDate, onHand: usableOnHand, onOrder: supplyToDate - usableOnHand,
           safetyStock: safety, net: shortfall,
           suggestedQty, needDate, releaseDate, isLate,
           supplierId: item.default_supplier_id,

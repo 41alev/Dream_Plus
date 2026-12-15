@@ -15,7 +15,6 @@ export default function ProductionView() {
   const hostRef = useRef(null);
   const itemsRef = useRef([]);
   const warehousesRef = useRef([]);
-  const settingsRef = useRef({});
   const firstLoadRef = useRef(true);
 
   function reload() { setFilters(f => ({ ...f })); }
@@ -25,11 +24,11 @@ export default function ProductionView() {
     (async () => {
       if (firstLoadRef.current) {
         try {
-          const [it, wh, st] = await Promise.all([
-            Api.items({ pageSize: 300 }), Api.warehouses(), Api.publicSettings().catch(() => ({}))
+          const [it, wh] = await Promise.all([
+            Api.items({ pageSize: 300 }), Api.warehouses()
           ]);
           if (cancelled) return;
-          itemsRef.current = it.data; warehousesRef.current = wh; settingsRef.current = st;
+          itemsRef.current = it.data; warehousesRef.current = wh;
           firstLoadRef.current = false;
         } catch (e) {
           if (!cancelled) setPhase({ status: 'error', res: null, error: e });
@@ -59,7 +58,7 @@ export default function ProductionView() {
   }, [phase]);
 
   function newProd() {
-    const items = itemsRef.current, warehouses = warehousesRef.current, settings = settingsRef.current;
+    const items = itemsRef.current, warehouses = warehousesRef.current;
     const producible = items.filter(i => i.bom && i.bom.length);
     if (!producible.length) {
       return UI.toast(t('noBomWarn'), 'err');
@@ -78,7 +77,7 @@ export default function ProductionView() {
         </div>
         <div class="field-row">
           ${field(t('laborCost') + ' (₺)', input('prLabor', { type: 'number', min: 0, step: '0.01', value: 0 }))}
-          ${field(t('overheadCost') + ' %', input('prOh', { type: 'number', min: 0, step: '0.1', value: settings.defaultOverheadPct || 0 }))}
+          ${field(t('overheadCost') + ' (₺)', input('prOh', { type: 'number', min: 0, step: '0.01', value: 0 }))}
         </div>
         ${field(t('notes'), input('prNote'))}
         <div class="section-title">${t('requirements')}</div>
@@ -103,7 +102,7 @@ export default function ProductionView() {
             await Api.createProduction({
               itemId: val('prItem'), qty: numVal('prQty'), warehouseId: intVal('prWh'),
               lotNo: val('prLot') || undefined, date: val('prDate'),
-              laborCost: numVal('prLabor'), overheadPct: numVal('prOh'), note: val('prNote')
+              laborCost: numVal('prLabor'), overheadCost: numVal('prOh'), note: val('prNote')
             });
             closeModal(); UI.ok(t('saved')); reload();
           } catch (e) { UI.err(e); }
@@ -168,11 +167,10 @@ export default function ProductionView() {
   }
 
   async function completeDialog(id) {
-    const settings = settingsRef.current;
     let p, reqs;
     try {
       p = await Api.productionOrder(id);
-      reqs = await Api.productionRequirements(id).then(r => r.requirements || r).catch(() => []);
+      reqs = await Api.productionRequirements(id).then(r => r.requirements || r);
     } catch (e) { UI.errorState(null, e, typeof reload === 'function' ? reload : null); return; }
 
     const short = reqs.filter(r => r.available < (r.needed ?? r.qtyNeeded));
@@ -192,7 +190,7 @@ export default function ProductionView() {
           ${field(t('prodLot'), input('coLot', { value: p.lotNo || '' }))}
           ${field(t('laborCost') + ' (₺)', input('coLabor', { type: 'number', min: 0, step: '0.01', value: p.laborCost || 0 }))}
         </div>
-        ${field(t('overheadCost') + ' %', input('coOh', { type: 'number', min: 0, step: '0.1', value: settings.defaultOverheadPct || 0 }))}
+        ${field(t('overheadCost') + ' (₺)', input('coOh', { type: 'number', min: 0, step: '0.01', value: p.overheadCost || 0 }))}
         <div class="section-title">${t('requirements')}</div>
         ${reqTable(reqs)}`,
       footer: `<button class="btn btn-ghost" data-close>${t('cancel')}</button>
@@ -202,7 +200,7 @@ export default function ProductionView() {
           try {
             await Api.completeProduction(id, {
               producedQty: numVal('coProd'), scrapQty: numVal('coScrap'), reworkQty: numVal('coRework'),
-              lotNo: val('coLot') || undefined, laborCost: numVal('coLabor'), overheadPct: numVal('coOh')
+              lotNo: val('coLot') || undefined, laborCost: numVal('coLabor'), overheadCost: numVal('coOh')
             });
             closeModal(); UI.ok(t('saved')); reload();
           } catch (e) { UI.err(e); }

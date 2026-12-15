@@ -25,13 +25,13 @@ const SERVER_SUITES = [
   'e2e', 'contract', 'import', 'templates',
   'data-health', 'planning', 'ui-smoke', 'security', 'load',
   'multitenancy', 'accounting-export', 'labels', 'webhooks', 'openapi', 'crm', 'pivot', 'support', 'visits', 'kvkk',
-  'approval-limit', 'concurrency-races', 'search', 'release-hardening', 'stock-integrity', 'finance-integrity', 'invoice-settlement', 'planning-integrity', 'pilot-flow', 'audit-regressions'
+  'approval-limit', 'concurrency-races', 'search', 'release-hardening', 'stock-integrity', 'finance-integrity', 'invoice-settlement', 'planning-integrity', 'pilot-flow', 'audit-regressions', 'customer-readiness'
 ];
 // Sunucu gerektirmez — kendi geçici durumunu kendi kurar/söker.
 const STANDALONE_SUITES = ['visual-audit', 'windows-installer', 'backup-restore', 'email', 'barcode', 'dates', 'sandbox-safety', 'maintenance-safety', 'proxy-rate-limit', 'release-package', 'money'];
 // Kendi izole geçici dizinlerini kullanır (execFileSync ile alt süreç açar),
 // ana data/ klasörüne hiç dokunmaz.
-const CHILD_ISOLATED_SUITES = ['setup-upgrade', 'license', 'faz0-verify'];
+const CHILD_ISOLATED_SUITES = ['setup-upgrade', 'license', 'faz0-verify', 'business-dates', 'installer-health', 'excel-compatibility'];
 
 function waitForServer(proc, timeoutMs = 20000) {
   return new Promise((resolve, reject) => {

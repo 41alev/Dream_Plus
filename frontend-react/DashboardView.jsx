@@ -108,7 +108,9 @@ export default function DashboardView() {
     return <div dangerouslySetInnerHTML={{ __html: loading() }} />;
   }
   if (state.status === 'error') {
-    return <div className="empty">{esc(state.error)}</div>;
+    return <div className="empty" role="alert">{state.error}
+      <button className="btn btn-primary" onClick={load}>{t('retry')}</button>
+    </div>;
   }
 
   const { s, tr } = state;
@@ -144,7 +146,11 @@ export default function DashboardView() {
       ${metric(t('kpiStockValue'), '₺' + money(s.totalValueTRY), { kind: 'info', icon: UI.ICONS.inventory, view: 'items' })}
       ${metric(t('kpiQuarantine'), '₺' + money(s.quarantineValueTRY), { kind: s.quarantineValueTRY ? 'warn' : 'ok', icon: UI.ICONS.alert, sub: t('quarantine'), view: 'lots', intent: { filters: { status: 'quarantine' } } })}
       ${metric(t('kpiBlocked'), '₺' + money(s.blockedValueTRY), { kind: s.blockedValueTRY ? 'crit' : 'ok', icon: UI.ICONS.shield, view: 'lots', intent: { filters: { status: 'blocked' } } })}
-      ${metric(t('kpiPendingPO'), '₺' + money(s.pendingPOTotalTRY), { kind: 'info', icon: UI.ICONS.cart, view: 'purchasing', intent: { tab: 'orders' } })}
+      ${metric(t('kpiPendingPO'), '₺' + money(s.pendingPOTotalTRY), { kind: s.pendingPOUnpricedLineCount ? 'warn' : 'info',
+        sub: s.pendingPOUnpricedLineCount ? (UI.getLang() === 'tr'
+          ? `${s.pendingPOUnpricedLineCount} satırın kuru belirsiz; toplam eksik`
+          : `${s.pendingPOUnpricedLineCount} lines lack an FX rate; total is incomplete`) : '',
+        icon: UI.ICONS.cart, view: 'purchasing', intent: { tab: 'orders' } })}
     </div>
 
     <div class="stat-row">
@@ -167,9 +173,9 @@ export default function DashboardView() {
 
     <div class="grid-2">
       ${card(t('lowStockList'), table([
-        { key: 'name', label: t('itemName') },
+        { key: 'name', label: t('itemName'), render: r => `<button class="link-btn" data-dash-go="items" data-dash-intent='${esc(JSON.stringify({ filters: { q: r.name, lowOnly: true } }))}'>${esc(r.name)}</button>` },
         { key: 'warehouse', label: t('warehouse'), render: r => esc(r.warehouse || '—') },
-        { key: 'qty', label: t('onHand'), num: true, render: r => `${num(r.qty)} ${esc(r.unit || '')}` },
+        { key: 'qty', label: t('available'), num: true, render: r => `${num(r.qty)} ${esc(r.unit || '')}${r.physicalQty > r.qty ? `<div class="sub-line">${UI.getLang() === 'tr' ? 'Fiziksel' : 'Physical'}: ${num(r.physicalQty)}</div>` : ''}` },
         { key: 'minStock', label: t('minStock'), num: true, render: r => num(r.minStock) }
       ], s.lowStockList, { emptyText: t('noData') }), '', true)}
 

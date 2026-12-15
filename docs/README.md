@@ -21,6 +21,7 @@ dosyasının en üst bölümündedir.
 | [LISANS-OPERASYONU.md](LISANS-OPERASYONU.md) | Lisans üretme, imzalama anahtarının saklanması |
 | [PILOT-KABUL-PLANI.md](PILOT-KABUL-PLANI.md) | İlk müşteride 13 adımlı imzalı pilot |
 | [YOL-HARITASI.md](YOL-HARITASI.md) | Modüllerin geçmişi ve kapsam kararları |
+| [MUSTERI-SUNUM-SENARYOSU.md](MUSTERI-SUNUM-SENARYOSU.md) | Yönetici, kullanıcı ve müşteri açısından 20 dakikalık gösterim ve kabul sınırları |
 | [Satış ve gelir planı](arsiv/satis-denetimi-2026-09-20/SATIS-VE-GELIR-PLANI.md) | Hedef müşteri, fiyatlama yöntemi, ilk müşteri planı |
 
 ## Arşiv

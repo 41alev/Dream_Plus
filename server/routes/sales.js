@@ -10,7 +10,7 @@ const { createSalesOrder } = require('../services/sales-orders');
 const { prepareInvoiceAllocation, saveInvoiceAllocation } = require('../services/invoice-allocation');
 const payments = require('../services/invoice-payments');
 const kvkk = require('../lib/kvkk');
-const { isValidLocalDate } = require('../lib/dates');
+const { isValidLocalDate, today, addDays } = require('../lib/dates');
 const { toMinor, fromMinor, multiplyMinor } = require('../lib/money');
 
 const router = express.Router();
@@ -244,7 +244,7 @@ router.post('/shipments', WRITE, validate(shipmentSchema), (req, res) => {
     db.prepare(`INSERT INTO shipments (id,shipment_no,so_id,customer_id,type,carrier,destination,status,date,incoterm,tracking_no,created_by)
       VALUES (?,?,?,?,?,?,?,'Hazırlanıyor',?,?,?,?)`)
       .run(id, shipmentNo, b.soId || null, customerId, b.type, b.carrier || null, b.destination,
-           b.date || new Date().toISOString().slice(0, 10), b.incoterm || null, b.trackingNo || null, req.user.id);
+           b.date || today(), b.incoterm || null, b.trackingNo || null, req.user.id);
 
     const insItem = db.prepare('INSERT INTO shipment_items (shipment_id,item_id,item_name,lot_id,lot_no,qty,unit_cost,sales_order_line_id) VALUES (?,?,?,?,?,?,?,?)');
 
@@ -427,9 +427,9 @@ router.post('/invoices', WRITE, validate(invoiceSchema), (req, res) => {
       if (original.currency !== b.currency) throw new AppError('İade para birimi asıl faturayla aynı olmalı / Return currency must match original invoice', 422);
     }
 
-    const date = b.invoiceDate || new Date().toISOString().slice(0, 10);
+    const date = b.invoiceDate || today();
     const rate = require('../lib/core').fxRate(b.currency, date);
-    const due = new Date(date); due.setDate(due.getDate() + (customer.payment_terms_days || 0));
+    const dueDate = addDays(date, customer.payment_terms_days || 0);
 
     const defaultVat = Number(require('../lib/core').getSetting('defaultVatRate') || 20);
 
@@ -467,7 +467,7 @@ router.post('/invoices', WRITE, validate(invoiceSchema), (req, res) => {
         amount,amount_minor,currency,fx_rate,status,invoice_type,original_invoice_id,subtotal,subtotal_minor,
         vat_total,vat_total_minor,discount_total,discount_total_minor,created_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,'issued',?,?,?,?,?,?,?,?,?)`)
-      .run(id, invoiceNo, customer.id, prepared.soId, b.shipmentId || null, date, due.toISOString().slice(0, 10),
+      .run(id, invoiceNo, customer.id, prepared.soId, b.shipmentId || null, date, dueDate,
            amount, amountMinor, b.currency, rate, b.invoiceType || 'satis', b.originalInvoiceId || null,
            fromMinor(subtotalMinor), subtotalMinor, fromMinor(vatTotalMinor), vatTotalMinor,
            fromMinor(discountTotalMinor), discountTotalMinor, Date.now());

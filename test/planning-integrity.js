@@ -24,9 +24,11 @@ async function ok(method, route, body) {
 let seq = 0;
 const uniq = p => `${p}${Date.now().toString(36)}${++seq}`;
 const today = toLocalDateStr();
-// A Monday at least a week ahead keeps the schedule deterministic.
+// Keep the fixture week clear of seeded global holidays (seed includes today + 14).
 let monday = addDays(today, 7);
 while (isoWeekday(monday) !== 1) monday = addDays(monday, 1);
+while (db.prepare('SELECT 1 FROM calendar_exceptions WHERE work_center_id IS NULL AND date BETWEEN ? AND ?')
+  .get(monday, addDays(monday, 6))) monday = addDays(monday, 7);
 const at = (dateStr, hh, mm = 0) => new Date(`${dateStr}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`).getTime();
 
 async function workCenter({ start, end, breakMinutes = 0, units = 1 }) {

@@ -83,17 +83,18 @@ function runScan() {
   if (ruleFor('low_stock')) {
     const rows = db.prepare(`
       SELECT i.id, i.name, i.unit, i.min_stock, i.qty_cache,
+        COALESCE((SELECT SUM(sl.qty) FROM stock_lots sl WHERE sl.item_id=i.id AND sl.status='available'
+          AND (sl.expiry_date IS NULL OR sl.expiry_date>=?)),0) AS usable_qty,
         (SELECT COALESCE(SUM(pi.qty - pi.received_qty),0) FROM po_items pi
           JOIN purchase_orders po ON po.id = pi.po_id
           WHERE pi.item_id = i.id AND po.status IN ('approved','partially_received')) AS on_order
-      FROM items i WHERE i.is_active = 1 AND i.deleted_at IS NULL AND i.min_stock > 0
-        AND i.qty_cache <= i.min_stock`).all();
-    rows.forEach(r => {
+      FROM items i WHERE i.is_active = 1 AND i.deleted_at IS NULL AND i.min_stock > 0`).all(today());
+    rows.filter(r => r.usable_qty <= r.min_stock).forEach(r => {
       const id = push({
         ruleType: 'low_stock',
-        severity: r.qty_cache <= 0 ? 'critical' : 'warning',
+        severity: r.usable_qty <= 0 ? 'critical' : 'warning',
         title: `Düşük stok: ${r.name}`,
-        body: `Mevcut ${r.qty_cache} ${r.unit}, kritik seviye ${r.min_stock} ${r.unit}. Yolda: ${r.on_order} ${r.unit}.`,
+        body: `Mevcut ${r.usable_qty} ${r.unit}, kritik seviye ${r.min_stock} ${r.unit}. Fiziksel: ${r.qty_cache} ${r.unit}. Yolda: ${r.on_order} ${r.unit}.`,
         refType: 'item', refId: r.id, dedupeKey: r.id
       });
       created.push(id);

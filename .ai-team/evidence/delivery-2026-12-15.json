@@ -1,0 +1,15 @@
+{
+  "version": "2.0.4",
+  "status": "PASS",
+  "runtime": "v26.13.0",
+  "checks": [
+    "clean production setup",
+    "initial login",
+    "health migrations",
+    "item write",
+    "full backup verification",
+    "DB and uploaded document restoration",
+    "post-restore login and item read"
+  ],
+  "customerDataUsed": false
+}

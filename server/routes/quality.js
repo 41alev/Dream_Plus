@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
 const { AppError, uuid, nextNumber, logAudit, paginate } = require('../lib/core');
-const { today } = require('../lib/dates');
+const { today, addDays } = require('../lib/dates');
 const { requireAuth, requirePermission } = require('../middleware/auth');
 const { validate, validateQuery, z, pageQuery, localDate, optionalDate } = require('../middleware/validate');
 const stock = require('../services/stock');
@@ -445,8 +445,7 @@ router.post('/equipment', requirePermission('quality.write'), validate(equipSche
     const b = req.body;
     let next = null;
     if (b.lastCalibrationDate) {
-      const d = new Date(b.lastCalibrationDate); d.setDate(d.getDate() + b.calibrationIntervalDays);
-      next = d.toISOString().slice(0, 10);
+      next = addDays(b.lastCalibrationDate, b.calibrationIntervalDays);
     }
     const info = db.prepare(`INSERT INTO equipment (code,name,serial_no,location,calibration_interval_days,
       last_calibration_date,next_calibration_date,notes) VALUES (?,?,?,?,?,?,?,?)`).run(
@@ -470,9 +469,7 @@ router.post('/equipment/:id/calibrations', requirePermission('quality.write'), v
     const eq = db.prepare('SELECT * FROM equipment WHERE id = ?').get(req.params.id);
     if (!eq) throw new AppError('Cihaz bulunamadı / Equipment not found', 404);
     const b = req.body;
-    const nextDue = new Date(b.calibrationDate);
-    nextDue.setDate(nextDue.getDate() + eq.calibration_interval_days);
-    const nextStr = nextDue.toISOString().slice(0, 10);
+    const nextStr = addDays(b.calibrationDate, eq.calibration_interval_days);
 
     db.txImmediate(() => {
       db.prepare(`INSERT INTO calibrations (equipment_id,calibration_date,next_due_date,performed_by,certificate_no,result,notes,recorded_at)

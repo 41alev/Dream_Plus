@@ -51,7 +51,9 @@ function isValidLocalDate(value) {
  * @param {number} n
  */
 function addDays(dateStr, n) {
-  return toLocalDateStr(new Date(dateStr + 'T00:00:00').getTime() + n * DAY_MS);
+  const date = new Date(dateStr + 'T12:00:00');
+  date.setDate(date.getDate() + n);
+  return toLocalDateStr(date);
 }
 
 /** ISO hafta günü: Pazartesi=1 … Pazar=7 (JS'te Pazar 0'dır). */

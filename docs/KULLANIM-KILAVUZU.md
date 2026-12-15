@@ -2,6 +2,14 @@
 
 Bu kılavuz sistemi kullanacak kişiler içindir. Teknik kurulum için `README.md` dosyasına bakın.
 
+**2.0.4 kullanım notları:** Üretimde genel gider yüzde değil TL tutarı olarak
+girilir; emir açılışında kaydedilir ve tamamlama sırasında korunur. Panelde
+kritik stok ve ürün durumları kullanılabilir miktarı esas alır; tarihi geçmiş
+fiziksel miktar ayrıca gösterilir. Kritik ürün satırından filtreli ürün
+listesine geçilebilir. Tarih girilmediğinde sipariş, sevkiyat ve fatura
+sunucunun yerel takvim gününü kullanır. Kur geçmişi belirsiz satın alma
+satırları panel toplamında açık uyarıyla belirtilir.
+
 ---
 
 ## İçindekiler

@@ -7,6 +7,7 @@
  */
 const db = require('../db');
 const { AppError, uuid, nextNumber, logAudit, fxRate } = require('../lib/core');
+const { today } = require('../lib/dates');
 
 /**
  * @param {import('express').Request} req
@@ -26,7 +27,7 @@ function createSalesOrder(req, input) {
       if (!item.is_active || item.deleted_at) throw new AppError('Pasif ürün siparişe eklenemez / Inactive item cannot be ordered', 409);
       return { ...line, itemName: item.name };
     });
-    const date = input.date || new Date().toISOString().slice(0, 10);
+    const date = input.date || today();
     const rate = fxRate(input.currency, date);
 
     // Credit limit check — a real business will not let an over-limit customer order freely

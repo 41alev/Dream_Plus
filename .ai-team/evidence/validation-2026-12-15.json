@@ -1,0 +1,39 @@
+{
+  "version": "2.0.4",
+  "baseline": "f55dec5",
+  "runtime": "v26.13.0",
+  "platform": "win32",
+  "staticChecks": [
+    "build",
+    "typecheck",
+    "lint",
+    "diff-check"
+  ],
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "release-server",
+      "sha256": "3c5e32f51a06c4c6d07946b0c7f0048f1afe05254cf48c176047fd24f5c24762",
+      "passed": 47,
+      "log": ".ai-team\\cache\\audit-2026-12-15\\test-results-audit-2026-12-15-release-server.log"
+    },
+    {
+      "name": "release-chromium",
+      "sha256": "62f818da1c40f8a16158a73007154061d9ed8aa850d2a4e57d66557b2f761e81",
+      "passed": 69,
+      "log": ".ai-team\\cache\\audit-2026-12-15\\test-results-audit-2026-12-15-release-chromium.log"
+    },
+    {
+      "name": "release-firefox",
+      "sha256": "c1702363dd8485fe106a1c3f7683b65e7209ef50404335f7ecf09ea6a517c25b",
+      "passed": 69,
+      "log": ".ai-team\\cache\\audit-2026-12-15\\test-results-audit-2026-12-15-release-firefox.log"
+    },
+    {
+      "name": "release-webkit",
+      "sha256": "69c73018482976b931a576cbf148f93ba74a8f3bb9f91a2c51e85511fbad0738",
+      "passed": 69,
+      "log": ".ai-team\\cache\\audit-2026-12-15\\test-results-audit-2026-12-15-release-webkit.log"
+    }
+  ]
+}
