@@ -455,10 +455,16 @@ function serializePO(r) {
   };
 }
 
-router.get('/orders', validateQuery(pageQuery.extend({ status: z.string().max(1000).optional(), supplierId: z.coerce.number().optional() })), (req, res) => {
+router.get('/orders', validateQuery(pageQuery.extend({
+  status: z.string().max(1000).optional(), supplierId: z.coerce.number().optional(),
+  attention: z.enum(['overdue', 'approval', 'incoming']).optional()
+})), (req, res) => {
   const q = req.validatedQuery;
   const where = ['1=1']; const params = [];
   if (q.status) { where.push('po.status = ?'); params.push(q.status); }
+  if (q.attention === 'approval') where.push("po.status IN ('draft','pending_approval') AND po.approval_status='pending'");
+  if (q.attention === 'incoming' || q.attention === 'overdue') where.push("po.status IN ('approved','partially_received')");
+  if (q.attention === 'overdue') { where.push('po.expected < ?'); params.push(toLocalDateStr()); }
   if (q.supplierId) { where.push('po.supplier_id = ?'); params.push(q.supplierId); }
   if (q.q) { where.push('(po.po_no LIKE ? OR po.supplier_name LIKE ?)'); const l = `%${q.q}%`; params.push(l, l); }
   const whereSql = where.join(' AND ');
@@ -573,7 +579,9 @@ router.post('/orders/:id/approve', requirePermission('purchase.approve'), (req, 
     db.txImmediate(() => {
     const po = db.prepare('SELECT * FROM purchase_orders WHERE id = ?').get(req.params.id);
     if (!po) throw new AppError('Sipariş bulunamadı / Order not found', 404);
-    if (po.approval_status !== 'pending') throw new AppError('Bu sipariş onay bekliyor durumunda değil / Order is not pending approval');
+    if (po.approval_status !== 'pending' || !['draft', 'pending_approval'].includes(po.status)) {
+      throw new AppError('Bu sipariş onay bekliyor durumunda değil / Order is not pending approval', 409);
+    }
 
     // Approver must personally be authorised for this amount, not just hold the role
     const approver = db.prepare('SELECT approval_limit, role FROM users WHERE id = ?').get(req.user.id);

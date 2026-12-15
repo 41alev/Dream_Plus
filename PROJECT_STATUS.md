@@ -1,5 +1,26 @@
 # PROJECT_STATUS.md
 
+## 15 Aralık 2026 — 2.0.5, müşteri ve kullanıcı akışları
+
+İlk açılışta panelden veri aktarımı doğrudan açılır. Satın alma ekranı
+ürün, tedarikçi veya depo yüklenemezse hatayı gösterir ve yeniden denemeye
+izin verir. Yönetim panelindeki teslim bekleyen, geciken ve onay bekleyen
+satın alma kartları ilgili filtreyi açar. Karışık para birimli siparişlerde
+farklı para birimlerinin ham toplamı tek döviz tutarı olarak gösterilmez.
+Termin günü satış, satın alma ve kalite ekranlarında gecikmiş sayılmaz.
+İptal edilmiş satın alma siparişi tekrar onaylanamaz. Onaya açık MRP
+taslakları onay listesinde görünmeye devam eder.
+
+Üretimde ürün listesi reçeteli ürünleri sunucuda filtreler ve arama
+sayfalama sınırının ötesine ulaşır. Önizleme seçilen deponun stoğunu
+gösterir. Tamamlama ekranı iyi çıktı ve fire değiştikçe malzeme ihtiyacını
+yeniden hesaplar. Yönetici veya operatör uygun fiili miktarla emri
+tamamlayabilir. Bu işlem mevcut sistemde emri kapatır.
+
+Sayımlarda boş miktar ile ölçülmüş sıfır ayrıdır. Daha önce kaydedilmiş bir
+miktar temizlenebilir. Görüntüleme yetkisine sahip kullanıcıya düzenleme
+alanları gösterilmez. Sonuçlar izole örnek veriyle doğrulandı.
+
 ## 15 Aralık 2026 — 2.0.4, müşteri gösterimi öncesi yeniden denetim (Codex)
 
 Kaynak başlangıcı `f55dec5`. Ödeme ters kaydı anahtar çakışması (müşteri ve

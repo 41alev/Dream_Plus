@@ -52,16 +52,17 @@ router.get('/', validateQuery(pageQuery.extend({ status: z.string().max(1000).op
  */
 router.get('/requirements-preview', validateQuery(z.object({
   itemId: z.string().min(1),
-  qty: z.coerce.number().positive()
+  qty: z.coerce.number().positive(),
+  warehouseId: z.coerce.number().int().positive().optional()
 })), (req, res, next) => {
   try {
-    const { itemId, qty } = req.validatedQuery;
+    const { itemId, qty, warehouseId } = req.validatedQuery;
     const item = db.prepare('SELECT id FROM items WHERE id = ? AND deleted_at IS NULL').get(itemId);
     if (!item) throw new AppError('Ürün bulunamadı / Item not found', 404);
     const components = resolveComponents(itemId, qty);
     res.json(components.map(c => {
       const compItem = db.prepare('SELECT name, unit FROM items WHERE id = ?').get(c.componentItemId);
-      const available = stock.availableQty(c.componentItemId);
+      const available = stock.availableQty(c.componentItemId, warehouseId);
       return {
         componentItemId: c.componentItemId, componentName: compItem ? compItem.name : c.componentItemId,
         unit: compItem ? compItem.unit : '', needed: c.qtyUsed, available,

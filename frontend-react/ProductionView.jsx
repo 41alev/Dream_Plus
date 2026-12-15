@@ -25,7 +25,7 @@ export default function ProductionView() {
       if (firstLoadRef.current) {
         try {
           const [it, wh] = await Promise.all([
-            Api.items({ pageSize: 300 }), Api.warehouses()
+            Api.items({ hasBom: true, pageSize: 50 }), Api.warehouses()
           ]);
           if (cancelled) return;
           itemsRef.current = it.data; warehousesRef.current = wh;
@@ -67,7 +67,7 @@ export default function ProductionView() {
       title: t('newProd'), size: 'wide',
       body: `
         <div class="field-row">
-          ${field(t('prodItem'), select('prItem', producible.map(i => ({ v: i.id, l: `${i.name} (${i.unit})` }))))}
+          ${field(t('prodItem'), select('prItem', producible.map(i => ({ v: i.id, l: `${i.name} (${i.unit})` })), undefined, { search: 'itemsWithBom' }))}
           ${field(t('prodQty'), input('prQty', { type: 'number', min: 0.0001, step: '0.0001', value: 1 }))}
         </div>
         <div class="field-row three">
@@ -85,19 +85,29 @@ export default function ProductionView() {
       footer: `<button class="btn btn-ghost" data-close>${t('cancel')}</button>
                <button class="btn btn-primary" id="prGo">${t('save')}</button>`,
       onOpen: (box) => {
-        const refresh = UI.debounce(async () => {
-          const target = box.querySelector('#prReq');
-          target.innerHTML = loading();
+        const target = box.querySelector('#prReq');
+        let revision = 0;
+        const requestPreview = UI.debounce(async (current, itemId, qty, warehouseId) => {
           try {
-            const r = await Api.requirementsPreview(val('prItem'), numVal('prQty'));
-            target.innerHTML = reqTable(r.requirements || r);
-          } catch (e) { target.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+            const r = await Api.requirementsPreview(itemId, qty, warehouseId);
+            if (current === revision && target.isConnected) target.innerHTML = reqTable(r.requirements || r);
+          } catch (e) {
+            if (current === revision) UI.errorState(target, e, refresh);
+          }
         }, 250);
+        const refresh = () => {
+          target.innerHTML = loading();
+          requestPreview(++revision, val('prItem'), numVal('prQty'), intVal('prWh') || undefined);
+        };
         box.querySelector('#prItem').onchange = refresh;
         box.querySelector('#prQty').oninput = refresh;
+        box.querySelector('#prWh').onchange = refresh;
         refresh();
 
-        box.querySelector('#prGo').onclick = async () => {
+        const save = /** @type {HTMLButtonElement} */ (box.querySelector('#prGo'));
+        save.onclick = async () => {
+          if (save.disabled) return;
+          save.disabled = true;
           try {
             await Api.createProduction({
               itemId: val('prItem'), qty: numVal('prQty'), warehouseId: intVal('prWh'),
@@ -105,7 +115,7 @@ export default function ProductionView() {
               laborCost: numVal('prLabor'), overheadCost: numVal('prOh'), note: val('prNote')
             });
             closeModal(); UI.ok(t('saved')); reload();
-          } catch (e) { UI.err(e); }
+          } catch (e) { UI.err(e); } finally { save.disabled = false; }
         };
       }
     });
@@ -115,9 +125,9 @@ export default function ProductionView() {
     if (!reqs || !reqs.length) return `<div class="empty" style="padding:16px">${t('noBom')}</div>`;
     return table([
       { key: 'componentName', label: t('bomComponent'), render: r => esc(r.componentName || r.name) },
-      { key: 'needed', label: t('needed'), num: true, render: r => `${num(r.needed || r.qtyNeeded, 4)} ${esc(r.unit || '')}` },
+      { key: 'needed', label: t('needed'), num: true, render: r => `${num(r.needed ?? r.qtyNeeded, 4)} ${esc(r.unit || '')}` },
       { key: 'available', label: t('available'), num: true, render: r => num(r.available, 4) },
-      { key: 'ok', label: t('status'), render: r => (r.available >= (r.needed || r.qtyNeeded))
+      { key: 'ok', label: t('status'), render: r => (r.available >= (r.needed ?? r.qtyNeeded) - 1e-9)
           ? `<span class="badge ok">${t('enough')}</span>` : `<span class="badge crit">${t('short')}</span>` }
     ], reqs);
   };
@@ -173,14 +183,10 @@ export default function ProductionView() {
       reqs = await Api.productionRequirements(id).then(r => r.requirements || r);
     } catch (e) { UI.errorState(null, e, typeof reload === 'function' ? reload : null); return; }
 
-    const short = reqs.filter(r => r.available < (r.needed ?? r.qtyNeeded));
-
     modal({
       title: t('completeProd'), sub: `${p.orderNo} · ${p.itemName}`,
       size: 'wide',
       body: `
-        ${short.length ? `<div class="alert crit">${UI.getLang() === 'tr' ? 'Yetersiz hammadde — üretim tamamlanamaz:' : 'Insufficient materials — cannot complete:'}<br>
-          ${short.map(s => `${esc(s.componentName)}: ${t('needed')} ${num(s.needed ?? s.qtyNeeded, 4)}, ${t('available')} ${num(s.available, 4)}`).join('<br>')}</div>` : ''}
         <div class="field-row three">
           ${field(t('producedQty'), input('coProd', { type: 'number', min: 0, step: '0.0001', value: p.qty }))}
           ${field(t('scrapQty'), input('coScrap', { type: 'number', min: 0, step: '0.0001', value: 0 }))}
@@ -192,18 +198,33 @@ export default function ProductionView() {
         </div>
         ${field(t('overheadCost') + ' (₺)', input('coOh', { type: 'number', min: 0, step: '0.01', value: p.overheadCost || 0 }))}
         <div class="section-title">${t('requirements')}</div>
-        ${reqTable(reqs)}`,
+        <div id="coRequirements"></div>`,
       footer: `<button class="btn btn-ghost" data-close>${t('cancel')}</button>
-               <button class="btn btn-primary" id="coGo" ${short.length ? 'disabled' : ''}>${t('completeProd')}</button>`,
+               <button class="btn btn-primary" id="coGo">${t('completeProd')}</button>`,
       onOpen: (box) => {
-        box.querySelector('#coGo').onclick = async () => {
+        const submit = /** @type {HTMLButtonElement} */ (box.querySelector('#coGo'));
+        const quantities = ['coProd', 'coScrap'].map(id => /** @type {HTMLInputElement} */ (box.querySelector('#' + id)));
+        let pending = false;
+        function refresh() {
+          const valid = quantities.every(input => input.value !== '' && input.validity.valid);
+          const scale = (numVal('coProd') + numVal('coScrap')) / p.qty;
+          const actual = reqs.map(r => ({ ...r, needed: (r.needed ?? r.qtyNeeded) * scale }));
+          submit.disabled = pending || !valid || actual.some(r => r.available < r.needed - 1e-9);
+          box.querySelector('#coRequirements').innerHTML = reqTable(actual);
+        }
+        quantities.forEach(input => input.oninput = refresh);
+        refresh();
+        submit.onclick = async () => {
+          if (submit.disabled) return;
+          pending = true;
+          refresh();
           try {
             await Api.completeProduction(id, {
               producedQty: numVal('coProd'), scrapQty: numVal('coScrap'), reworkQty: numVal('coRework'),
               lotNo: val('coLot') || undefined, laborCost: numVal('coLabor'), overheadCost: numVal('coOh')
             });
             closeModal(); UI.ok(t('saved')); reload();
-          } catch (e) { UI.err(e); }
+          } catch (e) { UI.err(e); } finally { pending = false; if (submit.isConnected) refresh(); }
         };
       }
     });

@@ -12,7 +12,11 @@ export default function PurchasingView() {
   const { t, esc, num, money, cur, dt, ts, table, pager, loading, modal, closeModal,
           field, input, select, textarea, val, numVal, intVal, can } = UI;
 
-  const [tab, setTab] = useState(() => App.takeNavigationIntent('purchasing')?.tab || 'orders');
+  const [intent] = useState(() => App.takeNavigationIntent('purchasing'));
+  const [tab, setTab] = useState(intent?.tab || 'orders');
+  const [attention, setAttention] = useState(intent?.attention || '');
+  const [setupError, setSetupError] = useState(null);
+  const [setupAttempt, setSetupAttempt] = useState(0);
   const [reloadToken, setReloadToken] = useState(0);
   const [ready, setReady] = useState(false);
 
@@ -34,12 +38,15 @@ export default function PurchasingView() {
         ]);
         if (cancelled) return;
         itemsRef.current = it.data; suppliersRef.current = sp.data || sp; warehousesRef.current = wh;
-      } catch (e) { UI.err(e); }
+      } catch (e) {
+        if (!cancelled) setSetupError(e);
+        return;
+      }
       if (cancelled) return;
       setReady(true);
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [setupAttempt]);
 
   useEffect(() => {
     if (!ready) return;
@@ -51,23 +58,30 @@ export default function PurchasingView() {
       try { await fns[tab](body, actions); }
       catch (e) { UI.errorState(body, e, reload); }
     })();
-  }, [ready, tab, reloadToken]);
+  }, [ready, tab, reloadToken, attention]);
 
   /* ================= ORDERS ================= */
   async function renderOrders(body, actions) {
     let res;
-    try { res = await Api.purchaseOrders({ page: pagesRef.current.orders || 1, pageSize: 25 }); } catch (e) { UI.errorState(typeof body !== 'undefined' ? body : null, e, typeof reload === 'function' ? reload : null); return; }
+    try { res = await Api.purchaseOrders({ page: pagesRef.current.orders || 1, pageSize: 25, attention }); } catch (e) { UI.errorState(body, e, reload); return; }
+    if (!body.isConnected || !actions.isConnected) return;
     const rows = res.data || res;
 
     actions.innerHTML = can('write') ? `<button class="btn btn-primary btn-sm" id="poNew">${UI.icon(UI.ICONS.plus)}${t('newPO')}</button>` : '';
 
-    body.innerHTML = `<div class="card">${table([
+    const filters = [
+      { v: '', l: t('all') },
+      { v: 'overdue', l: t('kpiOverduePO') },
+      { v: 'approval', l: t('kpiApprovals') },
+      { v: 'incoming', l: t('kpiPendingPO') }
+    ];
+    body.innerHTML = `<div class="filters">${field(t('status'), select('purchAttention', filters, attention))}</div><div class="card">${table([
       { key: 'poNo', label: t('poNo'), render: r => `<button class="link-btn" data-open="${esc(r.id)}">${esc(r.poNo)}</button>
           <div class="sub-line">${esc(r.supplier || r.supplierName || '—')}</div>` },
       { key: 'date', label: t('date'), render: r => dt(r.date), cls: 'nowrap' },
       { key: 'expected', label: t('expectedDate'), render: r => {
           if (!r.expected) return '—';
-          const overdue = new Date(r.expected) < new Date() && ['approved', 'partially_received'].includes(r.status);
+          const overdue = r.expected < UI.today() && ['approved', 'partially_received'].includes(r.status);
           return overdue ? `<span class="badge crit">${dt(r.expected)}</span>` : dt(r.expected);
         }, cls: 'nowrap' },
       { key: 'progress', label: UI.getLang() === 'tr' ? 'Teslim' : 'Received', render: r => {
@@ -79,19 +93,23 @@ export default function PurchasingView() {
         } },
       { key: 'totalBase', label: t('total'), num: true, render: r => {
           const inCur = (r.items || []).reduce((s2, i) => s2 + i.qty * i.price, 0);
-          return `₺${money(r.totalBase)}` + (r.currency !== 'TRY'
+          return `₺${money(r.totalBase)}` + (r.currency !== 'TRY' && r.items?.every(i => i.currency === r.currency)
             ? `<div class="sub-line">${num(inCur, 2)} ${cur(r.currency)}</div>` : '');
         } },
       { key: 'status', label: t('status'), render: r => UI.poStatusBadge(r.status) },
       { key: 'act', label: t('actions'), render: r => `<div class="row-actions">
-          ${r.approvalStatus === 'pending' && can('approve') ? `<button class="icon-btn ok" data-approve="${esc(r.id)}" title="${t('approve')}">${UI.icon(UI.ICONS.check)}</button>
-             <button class="icon-btn danger" data-reject="${esc(r.id)}" title="${t('reject')}">${UI.icon(UI.ICONS.x)}</button>` : ''}
+          ${r.approvalStatus === 'pending' && ['draft', 'pending_approval'].includes(r.status) && can('approve') ? `<button class="icon-btn ok" data-approve="${esc(r.id)}" title="${t('approve')}">${UI.icon(UI.ICONS.check)}</button>` : ''}
+          ${r.approvalStatus === 'pending' && r.status === 'pending_approval' && can('approve') ? `<button class="icon-btn danger" data-reject="${esc(r.id)}" title="${t('reject')}">${UI.icon(UI.ICONS.x)}</button>` : ''}
           ${['approved', 'partially_received'].includes(r.status) && can('write') ? `<button class="btn btn-ghost btn-sm" data-receive="${esc(r.id)}">${t('receive')}</button>` : ''}
           <button class="icon-btn" data-print="${esc(r.id)}" title="${t('print')}">${UI.icon(UI.ICONS.print)}</button>
         </div>` }
     ], rows)}${res.totalPages ? pager(res, p => { pagesRef.current.orders = p; reload(); }) : ''}</div>`;
 
-    document.getElementById('poNew')?.addEventListener('click', () => poForm());
+    body.querySelector('#purchAttention').onchange = () => {
+      pagesRef.current.orders = 1;
+      setAttention(/** @type {HTMLSelectElement} */ (body.querySelector('#purchAttention')).value);
+    };
+    actions.querySelector('#poNew')?.addEventListener('click', () => poForm());
     body.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openPO(b.dataset.open));
     body.querySelectorAll('[data-approve]').forEach(b => b.onclick = async () => {
       try { await Api.approvePO(b.dataset.approve); UI.ok(t('saved')); reload(); App.refreshBadges(); } catch (e) { UI.err(e); }
@@ -1111,6 +1129,12 @@ export default function PurchasingView() {
     });
   }
 
+  if (setupError) {
+    return <div className="empty" role="alert">{setupError.message}
+      <button className="btn btn-primary" onClick={() => { setSetupError(null); setSetupAttempt(n => n + 1); }}>{t('retry')}</button>
+    </div>;
+  }
+
   if (!ready) {
     return <div dangerouslySetInnerHTML={{ __html: loading() }} />;
   }
@@ -1127,5 +1151,5 @@ export default function PurchasingView() {
     ], tab, k => setTab(k))}
     <div id="purchBody">${loading()}</div>`;
 
-  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div key={`${tab}:${attention}`} dangerouslySetInnerHTML={{ __html: html }} />;
 }

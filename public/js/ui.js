@@ -183,6 +183,10 @@ const UI = (() => {
 
   /* ---------- server-side searchable selects (T08) ---------- */
   const SEARCH_SOURCES = {
+    itemsWithBom: {
+      find: q => Api.items({ q, hasBom: true, pageSize: 30 })
+        .then(r => r.data.map(i => ({ v: i.id, l: i.code ? `${i.name} (${i.code})` : i.name })))
+    },
     producibleItems: {
       find: q => Promise.all(['finished', 'semi'].map(itemType => Api.items({ q, itemType, pageSize: 30 })))
         .then(results => results.flatMap(r => r.data).map(i => ({ v: i.id, l: i.code ? `${i.name} (${i.code})` : i.name }))),

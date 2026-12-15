@@ -15,7 +15,7 @@ export default function AdminView() {
   const { t, esc, num, money, dt, ts, table, pager, loading, modal, closeModal,
           field, input, select, textarea, checkbox, val, numVal, intVal, checked, can } = UI;
 
-  const [tab, setTab] = useState('users');
+  const [tab, setTab] = useState(() => App.takeNavigationIntent('admin')?.tab === 'import' ? 'import' : 'users');
   const [reloadToken, setReloadToken] = useState(0);
   // T08: each list keeps its own page.
   const pagesRef = useRef({});

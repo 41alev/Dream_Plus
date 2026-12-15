@@ -94,7 +94,7 @@ const Api = (() => {
     production: (p) => req('GET', '/production' + qs(p)),
     productionOrder: (id) => req('GET', '/production/' + id),
     productionRequirements: (id) => req('GET', `/production/${id}/requirements`),
-    requirementsPreview: (itemId, qty) => req('GET', '/production/requirements-preview' + qs({ itemId, qty })),
+    requirementsPreview: (itemId, qty, warehouseId = undefined) => req('GET', '/production/requirements-preview' + qs({ itemId, qty, warehouseId })),
     createProduction: (d) => req('POST', '/production', d),
     completeProduction: (id, d) => req('POST', `/production/${id}/complete`, d),
     deleteProduction: (id) => req('DELETE', '/production/' + id),

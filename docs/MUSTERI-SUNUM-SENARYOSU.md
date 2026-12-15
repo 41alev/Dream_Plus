@@ -1,6 +1,6 @@
 # Dream Plus — müşteri sunumu ve kabul senaryosu
 
-Bu senaryo 2.0.4 içindir. Müşterinin canlı verisinden ayrı bir demo kurulumunda gösterin. Demo hesaplarını gerçek kuruluma taşımayın.
+Bu senaryo 2.0.5 içindir. Müşterinin canlı verisinden ayrı bir demo kurulumunda gösterin. Demo hesaplarını gerçek kuruluma taşımayın.
 
 ## 20 dakikalık gösterim
 
@@ -12,6 +12,12 @@ Bu senaryo 2.0.4 içindir. Müşterinin canlı verisinden ayrı bir demo kurulum
 | 11–14 dk | Kalite: Sorunlu parti nereye gitti? | Mamulden hammaddeye geri izleme; hammadde partisinden etkilenen sevkiyat ve müşteriye ileri izleme. | Parti bölünmeleri ve iptal edilen sevkler doğru değerlendirilir. |
 | 14–17 dk | Finans: Bakiye neden böyle? | Sevkiyat → fatura kaydı → iki kısmi tahsilat → yanlış tahsilatın gerekçeli ters kaydı. | Kalan tutar ve denetim izi tutarlıdır; aynı işlem tekrar uygulanmaz. |
 | 17–20 dk | Yönetici: Sistem aksarsa ne olur? | Rol farkı, yükleme hatasında tekrar deneme, yedek/kurtarma kanıtı ve pilot kabul kartı. | Yerel prova ile müşterinin sahasında henüz yapılmamış adımlar ayrılır. |
+
+Patron rolünde panelden **Geciken sipariş** ve **Onay bekleyen** kartlarını
+açın. Operatör rolünde üretim deposunu değiştirip malzeme önizlemesini
+karşılaştırın. Tamamlama ekranında iyi çıktı ve fire miktarlarını değiştirerek
+malzeme ihtiyacının yeniden hesaplandığını gösterin. Depo sayımında ölçülmüş
+sıfırın ve henüz sayılmamış boş satırın farkını gösterin.
 
 Üretim hesabı örneği: 2 birim × 10 TL malzeme + 5 TL işçilik + 40 TL genel gider = 65 TL toplam; 1 iyi çıktı için birim maliyet 65 TL. Bu bir maliyet örneğidir, satış fiyatı değildir.
 

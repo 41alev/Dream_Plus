@@ -64,7 +64,7 @@ export default function SalesView() {
       { key: 'date', label: t('date'), render: r => dt(r.date), cls: 'nowrap' },
       { key: 'promisedDate', label: t('promisedDate'), render: r => {
           if (!r.promisedDate) return '—';
-          const late = new Date(r.promisedDate) < new Date() && !['shipped', 'invoiced', 'cancelled'].includes(r.status);
+          const late = r.promisedDate < UI.today() && !['shipped', 'invoiced', 'cancelled'].includes(r.status);
           return late ? `<span class="badge crit">${dt(r.promisedDate)}</span>` : dt(r.promisedDate);
         }, cls: 'nowrap' },
       { key: 'progress', label: t('shippedQty'), render: r => {
@@ -610,7 +610,7 @@ export default function SalesView() {
       { key: 'invoice_date', label: t('date'), render: r => dt(r.invoice_date) },
       { key: 'due_date', label: tr ? 'Vade' : 'Due', render: r => {
           if (!r.due_date) return '—';
-          const overdue = new Date(r.due_date) < new Date() && r.status === 'issued' && r.invoice_type !== 'iade';
+          const overdue = r.due_date && r.due_date < UI.today() && r.status === 'issued' && r.invoice_type !== 'iade';
           return overdue ? `<span class="badge crit">${dt(r.due_date)}</span>` : dt(r.due_date);
         } },
       { key: 'amount', label: tr ? 'Tutar' : 'Amount', num: true, render: r => `${num(r.amount, 2)} ${cur(r.currency)}` },

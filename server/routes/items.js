@@ -60,7 +60,8 @@ const listQuery = pageQuery.extend({
   warehouseId: z.coerce.number().optional(),
   itemType: z.string().max(1000).optional(),
   lowStock: z.coerce.boolean().optional(),
-  includeInactive: z.coerce.boolean().optional()
+  includeInactive: z.coerce.boolean().optional(),
+  hasBom: z.coerce.boolean().optional()
 });
 
 router.get('/', validateQuery(listQuery), (req, res) => {
@@ -68,6 +69,7 @@ router.get('/', validateQuery(listQuery), (req, res) => {
   const where = ['i.deleted_at IS NULL'];
   const params = [];
   if (!q.includeInactive) where.push('i.is_active = 1');
+  if (q.hasBom) where.push('EXISTS (SELECT 1 FROM item_bom b WHERE b.item_id=i.id)');
   if (q.category) { where.push('i.category = ?'); params.push(q.category); }
   if (q.origin) { where.push('i.origin = ?'); params.push(q.origin); }
   if (q.itemType) { where.push('i.item_type = ?'); params.push(q.itemType); }

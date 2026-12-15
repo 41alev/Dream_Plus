@@ -458,7 +458,7 @@ export default function QualityView() {
       { key: 'dueDate', label: UI.getLang() === 'tr' ? 'Termin' : 'Due', render: r => {
           const d = r.dueDate || r.due_date;
           if (!d) return '—';
-          const late = new Date(d) < new Date() && r.status !== 'closed';
+          const late = d && d < UI.today() && r.status !== 'closed';
           return late ? `<span class="badge crit">${dt(d)}</span>` : dt(d);
         } },
       { key: 'status', label: t('status'), render: r => capaStatusBadge(r.status) },

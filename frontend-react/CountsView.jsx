@@ -79,7 +79,7 @@ export default function CountsView() {
   async function openCount(id) {
     let c;
     try { c = await Api.count(id); } catch (e) { UI.errorState(null, e, typeof reload === 'function' ? reload : null); return; }
-    const editable = c.status === 'open' || c.status === 'counted';
+    const editable = can('count') && (c.status === 'open' || c.status === 'counted');
 
     modal({
       title: c.countNo, sub: c.warehouse || '',
@@ -102,7 +102,7 @@ export default function CountsView() {
                 <td class="num">${num(l.systemQty)}</td>
                 <td class="num">${editable
                   ? `<input type="number" step="0.0001" class="cnt-q" data-id="${esc(l.id)}" value="${l.countedQty ?? ''}" style="width:96px;background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text);text-align:right">`
-                  : num(l.countedQty ?? 0)}</td>
+                  : l.countedQty == null ? '—' : num(l.countedQty)}</td>
                 <td class="num diff" data-id="${esc(l.id)}">${l.difference == null ? '—' : diffHtml(l.difference)}</td>
                 <td>${editable
                   ? `<input type="text" class="cnt-r" data-id="${esc(l.id)}" value="${esc(l.reason || '')}" style="width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text)">`
@@ -115,10 +115,24 @@ export default function CountsView() {
                ${editable && can('count') ? `<button class="btn btn-ghost" id="cntSave">${t('saveCounts')}</button>` : ''}
                ${editable && can('approve') ? `<button class="btn btn-primary" id="cntApprove">${t('approveCount')}</button>` : ''}`,
       onOpen: (box) => {
+        const originalLines = new Map(c.lines.map(line => [String(line.id), line]));
+        function enteredLines() {
+          return [...box.querySelectorAll('.cnt-q')].flatMap(input => {
+            const qty = /** @type {HTMLInputElement} */ (input).value;
+            const previous = originalLines.get(input.dataset.id);
+            if (qty === '' && previous.countedQty == null) return [];
+            const reason = /** @type {FormField} */ (box.querySelector(`.cnt-r[data-id="${input.dataset.id}"]`))?.value || '';
+            return [{ id: Number(input.dataset.id), countedQty: qty === '' ? null : Number(qty), reason }];
+          });
+        }
         const recalc = () => {
           let totalDiffValue = 0, counted = 0;
+          if (!editable) {
+            box.querySelector('#cntTotals').textContent = `${t('countedQty')}: ${c.lines.filter(line => line.countedQty != null).length}/${c.lines.length}`;
+            return;
+          }
           box.querySelectorAll('.cnt-q').forEach(inp => {
-            const line = c.lines.find(x => String(x.id) === inp.dataset.id);
+            const line = originalLines.get(inp.dataset.id);
             const cell = box.querySelector(`.diff[data-id="${inp.dataset.id}"]`);
             if (/** @type {FormField} */ (inp).value === '') { cell.innerHTML = '—'; return; }
             counted++;
@@ -134,22 +148,16 @@ export default function CountsView() {
         recalc();
 
         box.querySelector('#cntSave')?.addEventListener('click', async () => {
-          const lines = [];
-          box.querySelectorAll('.cnt-q').forEach(inp => {
-            if (/** @type {FormField} */ (inp).value === '') return;
-            const reason = /** @type {FormField} */ (box.querySelector(`.cnt-r[data-id="${inp.dataset.id}"]`))?.value || '';
-            lines.push({ id: Number(inp.dataset.id), countedQty: Number(/** @type {FormField} */ (inp).value), reason });
-          });
+          const lines = enteredLines();
+          if (!lines.length) return;
           try { await Api.saveCountLines(c.id, lines); UI.ok(t('saved')); closeModal(); reload(); } catch (e) { UI.err(e); }
         });
 
         box.querySelector('#cntApprove')?.addEventListener('click', () => {
-          const lines = [];
-          box.querySelectorAll('.cnt-q').forEach(inp => {
-            if (/** @type {FormField} */ (inp).value === '') return;
-            const reason = /** @type {FormField} */ (box.querySelector(`.cnt-r[data-id="${inp.dataset.id}"]`))?.value || '';
-            lines.push({ id: Number(inp.dataset.id), countedQty: Number(/** @type {FormField} */ (inp).value), reason });
-          });
+          const lines = enteredLines();
+          if (!lines.some(line => line.countedQty !== null)) {
+            return UI.toast(UI.getLang() === 'tr' ? 'Onay için en az bir sayım miktarı girin.' : 'Enter at least one counted quantity to approve.', 'err');
+          }
           UI.confirmDialog(t('countWarning'), async () => {
             try {
               if (lines.length) await Api.saveCountLines(c.id, lines);

@@ -51,7 +51,7 @@ router.get('/summary', (req, res) => {
   const openNCRs = db.prepare("SELECT COUNT(*) c FROM ncrs WHERE status IN ('open','in_progress')").get().c;
   const pendingInspections = db.prepare("SELECT COUNT(*) c FROM inspections WHERE result = 'pending'").get().c;
   const openProduction = db.prepare("SELECT COUNT(*) c FROM production_orders WHERE status IN ('Planlandı','Devam Ediyor')").get().c;
-  const pendingApprovals = db.prepare("SELECT COUNT(*) c FROM purchase_orders WHERE approval_status = 'pending'").get().c;
+  const pendingApprovals = db.prepare("SELECT COUNT(*) c FROM purchase_orders WHERE status IN ('draft','pending_approval') AND approval_status='pending'").get().c;
   const calibrationDue = db.prepare(`SELECT COUNT(*) c FROM equipment
     WHERE status='active' AND next_calibration_date IS NOT NULL AND next_calibration_date <= ?`).get(addDays(todayStr(), 30)).c;
 

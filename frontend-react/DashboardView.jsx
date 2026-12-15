@@ -138,7 +138,7 @@ export default function DashboardView() {
       <p>${UI.getLang() === 'tr' ? 'İlk ürününüzü ekleyin veya mevcut verilerinizi içe aktararak başlayın.' : 'Add your first item or import existing data to get started.'}</p></div>
       <div class="dashboard-quick-actions">
         <button class="btn btn-primary" type="button" data-dash-go="items">${UI.getLang() === 'tr' ? 'Ürünlere git' : 'Open items'}</button>
-        ${UI.can('approve') ? `<button class="btn btn-ghost" type="button" data-dash-go="admin">${UI.getLang() === 'tr' ? 'Veri aktarımı' : 'Import data'}</button>` : ''}
+        ${UI.can('approve') ? `<button class="btn btn-ghost" type="button" data-dash-go="admin" data-dash-intent='${esc(JSON.stringify({ tab: 'import' }))}'>${UI.getLang() === 'tr' ? 'Veri aktarımı' : 'Import data'}</button>` : ''}
       </div>
     </section>` : ''}
 
@@ -150,14 +150,14 @@ export default function DashboardView() {
         sub: s.pendingPOUnpricedLineCount ? (UI.getLang() === 'tr'
           ? `${s.pendingPOUnpricedLineCount} satırın kuru belirsiz; toplam eksik`
           : `${s.pendingPOUnpricedLineCount} lines lack an FX rate; total is incomplete`) : '',
-        icon: UI.ICONS.cart, view: 'purchasing', intent: { tab: 'orders' } })}
+        icon: UI.ICONS.cart, view: 'purchasing', intent: { tab: 'orders', attention: 'incoming' } })}
     </div>
 
     <div class="stat-row">
       ${metric(t('kpiLowStock'), s.lowStockCount, { kind: s.lowStockCount ? 'warn' : 'ok', icon: UI.ICONS.alert, view: 'items', intent: { filters: { lowOnly: true } } })}
       ${metric(t('kpiExpiring'), s.expiringCount, { kind: s.expiringCount ? 'crit' : 'ok', icon: UI.ICONS.clock, view: 'lots', intent: { filters: { expiringDays: '30' } } })}
-      ${metric(t('kpiOverduePO'), s.overduePOCount, { kind: s.overduePOCount ? 'crit' : 'ok', icon: UI.ICONS.clock, view: 'purchasing', intent: { tab: 'orders' } })}
-      ${metric(t('kpiApprovals'), s.pendingApprovalCount, { kind: s.pendingApprovalCount ? 'warn' : 'ok', icon: UI.ICONS.check, view: 'purchasing', intent: { tab: 'orders' } })}
+      ${metric(t('kpiOverduePO'), s.overduePOCount, { kind: s.overduePOCount ? 'crit' : 'ok', icon: UI.ICONS.clock, view: 'purchasing', intent: { tab: 'orders', attention: 'overdue' } })}
+      ${metric(t('kpiApprovals'), s.pendingApprovalCount, { kind: s.pendingApprovalCount ? 'warn' : 'ok', icon: UI.ICONS.check, view: 'purchasing', intent: { tab: 'orders', attention: 'approval' } })}
       ${metric(t('kpiOpenNCR'), s.openNCRCount, { kind: s.openNCRCount ? 'warn' : 'ok', icon: UI.ICONS.alert, view: 'quality', intent: { tab: 'ncr' } })}
       ${metric(t('kpiPendingInsp'), s.pendingInspectionCount, { kind: s.pendingInspectionCount ? 'warn' : 'ok', icon: UI.ICONS.shield, view: 'quality', intent: { tab: 'inspections' } })}
       ${metric(t('kpiOpenProd'), s.openProductionCount, { kind: 'info', icon: UI.ICONS.inventory, view: 'production' })}

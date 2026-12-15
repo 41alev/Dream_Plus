@@ -10,7 +10,7 @@ function saveCountLines(countId, lines) {
     if (!Array.isArray(lines) || !lines.length) throw new AppError('Sayım satırı gerekli / Count lines required', 422);
     const ids = new Set();
     for (const line of lines) {
-      if (!Number.isFinite(line.countedQty) || line.countedQty < 0 || !Number.isInteger(line.id)) {
+      if ((line.countedQty !== null && (!Number.isFinite(line.countedQty) || line.countedQty < 0)) || !Number.isInteger(line.id)) {
         throw new AppError('Geçersiz sayım miktarı veya satırı / Invalid count quantity or line', 422);
       }
       if (ids.has(line.id)) throw new AppError('Tekrarlanan sayım satırı / Duplicate count line', 422);
@@ -20,8 +20,10 @@ function saveCountLines(countId, lines) {
       }
     }
     const update = db.prepare('UPDATE stock_count_lines SET counted_qty=?,difference=?-system_qty,reason=? WHERE id=? AND count_id=?');
-    for (const line of lines) update.run(line.countedQty, line.countedQty, line.reason || null, line.id, countId);
-    db.prepare("UPDATE stock_counts SET status='counted' WHERE id=?").run(countId);
+    for (const line of lines) update.run(line.countedQty, line.countedQty, line.countedQty === null ? null : line.reason || null, line.id, countId);
+    db.prepare(`UPDATE stock_counts SET status=CASE WHEN EXISTS
+      (SELECT 1 FROM stock_count_lines WHERE count_id=? AND counted_qty IS NOT NULL)
+      THEN 'counted' ELSE 'open' END WHERE id=?`).run(countId, countId);
   });
 }
 

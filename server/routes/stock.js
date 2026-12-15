@@ -242,7 +242,7 @@ router.post('/counts', requirePermission('count.write'), validate(countCreateSch
 
 const countLinesSchema = z.object({
   lines: z.array(z.object({
-    id: z.coerce.number(), countedQty: z.coerce.number().min(0), reason: z.string().max(5000).optional()
+    id: z.coerce.number(), countedQty: z.coerce.number().min(0).nullable(), reason: z.string().max(5000).optional()
   }))
 });
 
