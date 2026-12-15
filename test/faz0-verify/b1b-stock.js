@@ -47,7 +47,7 @@ const { invariants } = require('./inv');
     await unchanged(() => put([]), [400, 422]);
     await unchanged(() => api('PUT', '/stock/counts/nope/lines', { lines: [{ id: 1, countedQty: 1 }] }), [404]);
     const accepted = [];
-    for (const q of [-1, 'abc', null, '', ' ', false, [], true]) {
+    for (const q of [-1, 'abc', '', ' ', false, [], true]) {
       snap(); const r = await put([{ id: l1.id, countedQty: q }]);
       const stored = db.prepare('SELECT counted_qty FROM stock_count_lines WHERE id=?').get(l1.id).counted_qty;
       info('CNT-03b', `countedQty=${JSON.stringify(q)}`, { status: r.status, saklanan: stored });
@@ -56,6 +56,10 @@ const { invariants } = require('./inv');
       db.prepare("UPDATE stock_counts SET status='open' WHERE id=?").run(c1.id);
     }
     assert.equal(accepted.length, 0, 'boş/geçersiz girdi sayım miktarı olarak KABUL edildi: ' + accepted.join(', '));
+    statusIn(await put([{ id: l1.id, countedQty: 0, reason: 'Ölçüldü' }]), [200]);
+    statusIn(await put([{ id: l1.id, countedQty: null }]), [200]);
+    assert.deepEqual(db.prepare('SELECT counted_qty,difference,reason FROM stock_count_lines WHERE id=?').get(l1.id),
+      { counted_qty: null, difference: null, reason: null });
   });
   await check('CNT-04', 'sayım açıldıktan sonra sayılan lotta hareket varsa onay 409', async () => {
     const a = await item(20); const c = await ok('POST', '/stock/counts', {}); const l = countLines(c.id).find(x => x.lot_id === a.lot.id);

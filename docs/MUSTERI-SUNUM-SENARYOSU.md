@@ -1,6 +1,6 @@
 # Dream Plus — müşteri sunumu ve kabul senaryosu
 
-Bu senaryo 2.0.5 içindir. Müşterinin canlı verisinden ayrı bir demo kurulumunda gösterin. Demo hesaplarını gerçek kuruluma taşımayın.
+Bu senaryo 2.0.6 içindir. Müşterinin canlı verisinden ayrı bir demo kurulumunda gösterin. Demo hesaplarını gerçek kuruluma taşımayın.
 
 ## 20 dakikalık gösterim
 

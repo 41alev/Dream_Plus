@@ -580,7 +580,7 @@ router.post('/orders/:id/approve', requirePermission('purchase.approve'), (req, 
     const po = db.prepare('SELECT * FROM purchase_orders WHERE id = ?').get(req.params.id);
     if (!po) throw new AppError('Sipariş bulunamadı / Order not found', 404);
     if (po.approval_status !== 'pending' || !['draft', 'pending_approval'].includes(po.status)) {
-      throw new AppError('Bu sipariş onay bekliyor durumunda değil / Order is not pending approval', 409);
+      throw new AppError('Bu sipariş onay bekliyor durumunda değil / Order is not pending approval', po.status === 'cancelled' ? 409 : 400);
     }
 
     // Approver must personally be authorised for this amount, not just hold the role

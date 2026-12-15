@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## 15 Aralık 2026 — 2.0.5, müşteri ve kullanıcı akışları
+## 15 Aralık 2026 — 2.0.6, müşteri ve kullanıcı akışları
 
 İlk açılışta panelden veri aktarımı doğrudan açılır. Satın alma ekranı
 ürün, tedarikçi veya depo yüklenemezse hatayı gösterir ve yeniden denemeye
