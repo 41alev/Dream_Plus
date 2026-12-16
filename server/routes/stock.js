@@ -13,6 +13,7 @@ router.use(requireAuth);
 const lotQuery = pageQuery.extend({
   itemId: z.string().max(1000).optional(),
   warehouseId: z.coerce.number().optional(),
+  usableOnly: z.stringbool().optional(),
   status: z.string().max(1000).optional(),
   expiringDays: z.coerce.number().optional()
 });
@@ -23,6 +24,10 @@ router.get('/lots', validateQuery(lotQuery), (req, res) => {
   const params = [];
   if (q.itemId) { where.push('sl.item_id = ?'); params.push(q.itemId); }
   if (q.warehouseId) { where.push('sl.warehouse_id = ?'); params.push(q.warehouseId); }
+  if (q.usableOnly) {
+    where.push("sl.status = 'available' AND (sl.expiry_date IS NULL OR sl.expiry_date >= ?)");
+    params.push(today());
+  }
   if (q.status) { where.push('sl.status = ?'); params.push(q.status); }
   if (q.expiringDays != null) {
     const limit = addDays(today(), q.expiringDays);

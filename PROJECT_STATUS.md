@@ -1,5 +1,18 @@
 # PROJECT_STATUS.md
 
+## 16 Aralık 2026 — 2.0.9, depo işlemlerinde kullanım kolaylığı
+
+Mal kabul ekranı siparişin deposunu ve ürünün kaliteye yönlendirilip
+yönlendirilmeyeceğini gösterir. Kısmi kabul için teslim alınan miktar
+yazılır. Tam teslimde kalan miktarlar tek tuşla doldurulur. Telefonda
+her ürün ayrı bir kartta gösterilir.
+
+Bağımsız sevkiyatta ürün seçilerek başlanır. Elle seçilebilen partiler
+depoya ve son kullanma tarihine göre süzülür. Parti seçimi boşsa FEFO
+uygulanır. Mal kabul, sevkiyat ve sayımda hata formun içinde gösterilir.
+Sayım onayı aynı ekranda tamamlanır ve bir hata olursa girilen miktarlar
+üzerinden tekrar denenebilir.
+
 ## 16 Aralık 2026 — 2.0.7, kurulum ve kurtarma provası
 
 Windows üzerinde kaynak ve kurtarma için iki ayrı temiz müşteri paketi

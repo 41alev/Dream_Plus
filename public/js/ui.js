@@ -51,7 +51,7 @@ const UI = (() => {
     toastTimer = setTimeout(() => { el.className = 'toast ' + kind; }, 3200);
   }
   const ok = (m) => toast(m, 'ok');
-  function err(e) {
+  function err(e, host = null) {
     let msg = e && e.message ? e.message : String(e);
     const p = e && e.payload;
     if (p) {
@@ -59,7 +59,11 @@ const UI = (() => {
       if (p.shortfall) msg += ` — ${p.shortfall.name}: ${t('needed')} ${num(p.shortfall.needed)}, ${t('available')} ${num(p.shortfall.available)} ${p.shortfall.unit || ''}`;
       if (p.shortfalls) msg += ' — ' + p.shortfalls.map(s => `${s.name}: ${num(s.needed)}/${num(s.available)}`).join(' · ');
     }
-    toast(msg, 'err');
+    if (host?.isConnected) {
+      host.textContent = msg;
+      host.hidden = false;
+      host.focus();
+    } else toast(msg, 'err');
   }
 
   /* ---------- modal ---------- */
@@ -249,8 +253,11 @@ const UI = (() => {
         const currentOpt = sel.selectedOptions[0];
         const keep = current && !found.some(o => String(o.v) === String(current)) && currentOpt
           ? [{ v: current, l: currentOpt.textContent }] : [];
-        const all = [...found, ...keep];
+        const explicit = sel.hasAttribute('data-search-explicit');
+        const placeholder = explicit && [...sel.options].find(option => !option.value);
+        const all = [...(placeholder ? [{ v: '', l: placeholder.textContent }] : []), ...found, ...keep];
         sel.innerHTML = all.map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join('');
+        if (explicit) { sel.value = current; return; }
         sel.value = found[0].v;
         if (String(found[0].v) !== String(current)) {
           sel.dispatchEvent(new Event('input', { bubbles: true }));

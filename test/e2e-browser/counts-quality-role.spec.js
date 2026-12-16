@@ -51,6 +51,14 @@ test('yönetici kaydetmeden onayladığında ekrandaki miktar ve gerekçe işlen
   const lineId = await first.getAttribute('data-id');
   await first.fill('210');
   await page.locator(`.cnt-r[data-id="${lineId}"]`).fill('Tarayıcı testi');
+  await page.route('**/api/stock/counts/*/approve', route => route.fulfill({ status: 409,
+    json: { error: 'Sayım onayı geçici olarak reddedildi' } }));
+  await page.click('#cntApprove');
+  await page.click('#cfmYes');
+  await expect(page.locator('#cntError')).toContainText('Sayım onayı geçici olarak reddedildi');
+  await expect(first).toHaveValue('210');
+  await expect(page.locator(`.cnt-r[data-id="${lineId}"]`)).toHaveValue('Tarayıcı testi');
+  await page.unroute('**/api/stock/counts/*/approve');
   await page.click('#cntApprove');
   const approvedResponse = page.waitForResponse(r =>
     r.url().endsWith(`/api/stock/counts/${countIdValue}/approve`) && r.request().method() === 'POST');

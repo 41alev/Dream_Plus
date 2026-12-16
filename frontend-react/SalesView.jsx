@@ -274,8 +274,8 @@ export default function SalesView() {
 
     // Lines default to what the order still owes; a standalone shipment starts with one blank line.
     let lines = so
-      ? (so.lines || []).filter(l => l.remainingQty > 1e-9).map(l => ({ itemId: l.itemId, salesOrderLineId: l.id, qty: l.remainingQty, lotId: '' }))
-      : [{ itemId: items[0]?.id || '', qty: 1, lotId: '' }];
+      ? (so.lines || []).filter(l => l.remainingQty > 1e-9).map(l => ({ itemId: l.itemId, itemName: l.itemName, salesOrderLineId: l.id, qty: l.remainingQty, lotId: '' }))
+      : [{ itemId: '', qty: 1, lotId: '' }];
     let crates = [];
     let lotCache = {};
 
@@ -284,7 +284,7 @@ export default function SalesView() {
       size: 'xwide',
       body: `
         <div class="field-row three">
-          ${field(t('destination'), input('shDest', { value: so?.customerName ? '' : '' }))}
+          ${field(t('destination') + ' *', input('shDest', { attrs: 'required maxlength="200"' }))}
           ${field(t('carrier'), input('shCarrier'))}
           ${field(UI.getLang() === 'tr' ? 'Sevk tipi' : 'Type', select('shType', [
             { v: 'Yurt İçi', l: t('originDomestic') }, { v: 'Yurt Dışı', l: t('originIntl') }]))}
@@ -301,57 +301,78 @@ export default function SalesView() {
           ? 'Parti seçmezseniz sistem son kullanma tarihi en yakın partiden başlayarak (FEFO) otomatik seçer.'
           : 'If you do not pick a lot, the system allocates automatically starting from the earliest expiry (FEFO).'}</div>
         <div class="dyn-list" id="shLines"></div>
-        <button class="btn btn-ghost btn-sm" id="shAdd" type="button">+ ${t('add')}</button>
+        ${so ? '' : `<button class="btn btn-ghost btn-sm" id="shAdd" type="button">+ ${t('add')}</button>`}
 
         <div class="section-title">${t('crates')}</div>
         <div class="dyn-list" id="shCrates"></div>
         <button class="btn btn-ghost btn-sm" id="shAddCrate" type="button">${t('addCrate')}</button>
-        <div class="totals-row" id="shTotals"></div>`,
+        <div class="totals-row" id="shTotals"></div>
+        <div class="alert crit" id="shError" role="alert" tabindex="-1" hidden></div>`,
       footer: `<button class="btn btn-ghost" data-close>${t('cancel')}</button>
                <button class="btn btn-primary" id="shGo">${t('save')}</button>`,
       onOpen: (box) => {
-        async function lotsFor(itemId) {
-          if (lotCache[itemId]) return lotCache[itemId];
-          try {
-            const r = await Api.lots({ itemId, status: 'available', pageSize: 100 });
-            lotCache[itemId] = r.data || [];
-          } catch { lotCache[itemId] = []; }
-          return lotCache[itemId];
+        const error = /** @type {HTMLElement} */ (box.querySelector('#shError'));
+        async function lotsFor(itemId, warehouseId) {
+          const key = JSON.stringify([itemId, warehouseId]);
+          if (!lotCache[key]) {
+            const r = await Api.lots({ itemId, warehouseId, status: 'available', usableOnly: true, pageSize: 100 });
+            lotCache[key] = r.data || [];
+          }
+          return lotCache[key];
         }
 
-        async function drawLines() {
+        const lotRequests = new WeakMap();
+        async function fillLots(sel, line, warehouseId) {
+          const itemId = line.itemId;
+          const request = {};
+          lotRequests.set(sel, request);
+          const current = () => sel.isConnected && lotRequests.get(sel) === request;
+          sel.options.length = 1;
+          if (!itemId) return;
+          let lots;
+          try { lots = await lotsFor(itemId, warehouseId); }
+          catch (e) { if (current()) UI.err(e, error); return; }
+          if (!current()) return;
+          lots.forEach(lot => {
+            const option = document.createElement('option');
+            option.value = lot.id;
+            option.textContent = `${lot.lotNo || (UI.getLang() === 'tr' ? 'partisiz' : 'no lot')} · ${num(lot.qty)} ${lot.unit || ''}` +
+              (lot.expiryDate ? ` · ${t('expiryDate')} ${dt(lot.expiryDate)}` : '');
+            if (lot.id === line.lotId) option.selected = true;
+            sel.appendChild(option);
+          });
+        }
+
+        function drawLines() {
           const host = box.querySelector('#shLines');
           host.innerHTML = lines.map((l, i) => `
             <div class="dyn-row">
-              <select data-i="${i}" data-f="itemId" data-search="items" style="flex:1;min-width:150px" ${so ? 'disabled' : ''}>
-                ${UI.missingOption(items, l.itemId)}${items.map(o => `<option value="${esc(o.id)}" ${o.id === l.itemId ? 'selected' : ''}>${esc(o.name)} (${esc(o.unit)})</option>`).join('')}
+              <select data-i="${i}" data-f="itemId" aria-label="${esc(t('itemName'))}" style="flex:1;min-width:150px" ${so ? 'disabled' : 'data-search="items" data-search-explicit'}>
+                ${so ? '' : `<option value="">${UI.getLang() === 'tr' ? 'Ürün seçin' : 'Choose an item'}</option>`}
+                ${so ? `<option value="${esc(l.itemId)}">${esc(l.itemName)}</option>` : UI.missingOption(items, l.itemId) + items.map(o => `<option value="${esc(o.id)}" ${o.id === l.itemId ? 'selected' : ''}>${esc(o.name)} (${esc(o.unit)})</option>`).join('')}
               </select>
-              <input type="number" min="0.0001" step="0.0001" value="${l.qty}" data-i="${i}" data-f="qty" style="width:90px" title="${t('qty')}">
-              <select data-i="${i}" data-f="lotId" class="lot-sel" style="min-width:180px"><option value="">${t('autoFefo')}</option></select>
-              <button class="rm" data-rm="${i}">${UI.icon(UI.ICONS.x)}</button>
+              <input type="number" min="0.0001" step="any" required inputmode="decimal" value="${l.qty}" data-i="${i}" data-f="qty" style="width:90px" aria-label="${esc(t('qty'))}">
+              <select data-i="${i}" data-f="lotId" class="lot-sel" aria-label="${esc(t('lotNo'))}" style="min-width:180px"><option value="">${t('autoFefo')}</option></select>
+              <button type="button" class="rm" data-rm="${i}" aria-label="${esc(t('del') + ' · ' + (i + 1))}">${UI.icon(UI.ICONS.x)}</button>
             </div>`).join('');
 
-          // Populate the lot dropdowns with what is actually available for each item
-          for (let i = 0; i < lines.length; i++) {
-            const sel = host.querySelector(`select.lot-sel[data-i="${i}"]`);
-            if (!sel) continue;
-            const ls = await lotsFor(lines[i].itemId);
-            ls.forEach(lot => {
-              const o = document.createElement('option');
-              o.value = lot.id;
-              o.textContent = `${lot.lotNo || (UI.getLang() === 'tr' ? 'partisiz' : 'no lot')} · ${num(lot.qty)} ${lot.unit || ''}` +
-                (lot.expiryDate ? ` · SKT ${dt(lot.expiryDate)}` : '');
-              if (lot.id === lines[i].lotId) o.selected = true;
-              sel.appendChild(o);
-            });
-          }
-
-          host.querySelectorAll('select,input').forEach(inp => inp.onchange = inp.oninput = async () => {
-            const i = +inp.dataset.i, f = inp.dataset.f;
-            lines[i][f] = f === 'qty' ? Number(/** @type {FormField} */ (inp).value) : /** @type {FormField} */ (inp).value;
-            if (f === 'itemId') { lines[i].lotId = ''; await drawLines(); }
+          host.querySelectorAll('select.lot-sel').forEach(sel => {
+            fillLots(sel, lines[Number(sel.dataset.i)], intVal('shWh') || undefined);
           });
-          host.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { lines.splice(+b.dataset.rm, 1); await drawLines(); });
+
+          host.querySelectorAll('select,input').forEach(inp => {
+            const update = () => {
+              const i = +inp.dataset.i, f = inp.dataset.f;
+              lines[i][f] = f === 'qty' ? Number(/** @type {FormField} */ (inp).value) : /** @type {FormField} */ (inp).value;
+              if (f === 'itemId') {
+                lines[i].lotId = '';
+                fillLots(inp.closest('.dyn-row').querySelector('.lot-sel'), lines[i], intVal('shWh') || undefined);
+              }
+            };
+            if (inp.dataset.f === 'qty') inp.oninput = update;
+            else inp.onchange = update;
+          });
+          host.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { lines.splice(+b.dataset.rm, 1); drawLines(); });
         }
 
         const drawCrates = () => {
@@ -381,13 +402,26 @@ export default function SalesView() {
              <span class="total-chip">${UI.getLang() === 'tr' ? 'Hacim' : 'Volume'}: ${num(vol, 3)} m³</span>`;
         };
 
-        box.querySelector('#shAdd').onclick = async () => { lines.push({ itemId: items[0]?.id || '', qty: 1, lotId: '' }); await drawLines(); };
+        const addLine = box.querySelector('#shAdd');
+        if (addLine) addLine.onclick = () => { lines.push({ itemId: '', qty: 1, lotId: '' }); drawLines(); };
+        box.querySelector('#shWh').onchange = () => {
+          lines.forEach(line => { line.lotId = ''; });
+          error.hidden = true;
+          drawLines();
+        };
         box.querySelector('#shAddCrate').onclick = () => { crates.push({ crateNo: '', w: 0, h: 0, d: 0, weight: 0 }); drawCrates(); };
         drawLines(); drawCrates();
 
-        box.querySelector('#shGo').onclick = async () => {
+        const submit = /** @type {HTMLButtonElement} */ (box.querySelector('#shGo'));
+        submit.onclick = async () => {
+          if (submit.disabled) return;
+          error.hidden = true;
           const dest = val('shDest');
-          if (!dest) return UI.toast(UI.getLang() === 'tr' ? 'Varış noktası zorunlu.' : 'Destination is required.', 'err');
+          if (!dest) return UI.err(UI.getLang() === 'tr' ? 'Varış noktası zorunlu.' : 'Destination is required.', error);
+          if (!lines.length || lines.some(line => !line.itemId || !Number.isFinite(line.qty) || line.qty <= 0)) {
+            return UI.err(UI.getLang() === 'tr' ? 'Her sevk satırı için ürün ve pozitif miktar girin.' : 'Choose an item and enter a positive quantity for every shipment line.', error);
+          }
+          submit.disabled = true;
           try {
             await Api.createShipment({
               soId: so ? so.id : undefined,
@@ -395,13 +429,14 @@ export default function SalesView() {
               type: val('shType'), carrier: val('shCarrier'), destination: dest,
               date: val('shDate'), trackingNo: val('shTrack'),
               warehouseId: val('shWh') ? intVal('shWh') : undefined,
-              items: lines.filter(l => l.itemId && l.qty > 0).map(l => ({
+              items: lines.map(l => ({
                 itemId: l.itemId, salesOrderLineId: l.salesOrderLineId, qty: l.qty, lotId: l.lotId || undefined
               })),
-              crates: crates.filter(c => c.w || c.h || c.d || c.weight)
+              crates: crates.filter(c => c.crateNo || c.w || c.h || c.d || c.weight)
             });
-            closeModal(); UI.ok(t('saved')); reload();
-          } catch (e) { UI.err(e); }
+            if (submit.isConnected) closeModal();
+            UI.ok(t('saved')); reload();
+          } catch (e) { UI.err(e, error); } finally { submit.disabled = false; }
         };
       }
     });

@@ -101,7 +101,7 @@ export default function CountsView() {
                 <td class="mono">${esc(l.lotNo || '—')}</td>
                 <td class="num">${num(l.systemQty)}</td>
                 <td class="num">${editable
-                  ? `<input type="number" step="0.0001" class="cnt-q" data-id="${esc(l.id)}" value="${l.countedQty ?? ''}" style="width:96px;background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text);text-align:right">`
+                  ? `<input type="number" min="0" step="any" inputmode="decimal" class="cnt-q" data-id="${esc(l.id)}" aria-label="${esc(t('countedQty') + ' · ' + l.itemName + ' · ' + (l.lotNo || '—'))}" value="${l.countedQty ?? ''}" style="width:96px;background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text);text-align:right">`
                   : l.countedQty == null ? '—' : num(l.countedQty)}</td>
                 <td class="num diff" data-id="${esc(l.id)}">${l.difference == null ? '—' : diffHtml(l.difference)}</td>
                 <td>${editable
@@ -110,7 +110,13 @@ export default function CountsView() {
               </tr>`).join('')}
           </tbody>
         </table></div>
-        <div class="totals-row" id="cntTotals"></div>`,
+        <div class="totals-row" id="cntTotals"></div>
+        <div class="alert crit" id="cntError" role="alert" tabindex="-1" hidden></div>
+        ${editable && can('approve') ? `<div class="alert warn" id="cntConfirm" hidden>
+          <p>${esc(t('countWarning'))}</p>
+          <button type="button" class="btn btn-danger" id="cfmYes">${t('approve')}</button>
+          <button type="button" class="btn btn-ghost" id="cntBack">${t('cancel')}</button>
+        </div>` : ''}`,
       footer: `<button class="btn btn-ghost" data-close>${t('close')}</button>
                ${editable && can('count') ? `<button class="btn btn-ghost" id="cntSave">${t('saveCounts')}</button>` : ''}
                ${editable && can('approve') ? `<button class="btn btn-primary" id="cntApprove">${t('approveCount')}</button>` : ''}`,
@@ -147,25 +153,39 @@ export default function CountsView() {
         box.querySelectorAll('.cnt-q').forEach(i => i.oninput = recalc);
         recalc();
 
-        box.querySelector('#cntSave')?.addEventListener('click', async () => {
+        const error = /** @type {HTMLElement} */ (box.querySelector('#cntError'));
+        const confirm = /** @type {HTMLElement} */ (box.querySelector('#cntConfirm'));
+        const approve = /** @type {HTMLButtonElement} */ (box.querySelector('#cntApprove'));
+        const save = /** @type {HTMLButtonElement} */ (box.querySelector('#cntSave'));
+        if (!save) return;
+        const yes = /** @type {HTMLButtonElement} */ (box.querySelector('#cfmYes'));
+        let saving = false;
+        async function persist(postToStock) {
+          if (saving) return;
+          error.hidden = true;
+          if (confirm) confirm.hidden = true;
+          const invalid = [...box.querySelectorAll('.cnt-q')].find(el => !/** @type {HTMLInputElement} */ (el).validity.valid);
+          if (invalid) { /** @type {HTMLInputElement} */ (invalid).reportValidity(); return; }
           const lines = enteredLines();
-          if (!lines.length) return;
-          try { await Api.saveCountLines(c.id, lines); UI.ok(t('saved')); closeModal(); reload(); } catch (e) { UI.err(e); }
-        });
-
-        box.querySelector('#cntApprove')?.addEventListener('click', () => {
-          const lines = enteredLines();
-          if (!lines.some(line => line.countedQty !== null)) {
-            return UI.toast(UI.getLang() === 'tr' ? 'Onay için en az bir sayım miktarı girin.' : 'Enter at least one counted quantity to approve.', 'err');
+          if (!lines.length || (postToStock && !lines.some(line => line.countedQty !== null))) {
+            return UI.err(UI.getLang() === 'tr' ? 'En az bir sayım miktarı girin.' : 'Enter at least one counted quantity.', error);
           }
-          UI.confirmDialog(t('countWarning'), async () => {
-            try {
-              if (lines.length) await Api.saveCountLines(c.id, lines);
-              await Api.approveCount(c.id);
-              closeModal(); UI.ok(t('saved')); reload();
-            } catch (e) { UI.err(e); }
-          }, { danger: true, confirmLabel: t('approve') });
-        });
+          saving = save.disabled = true;
+          if (approve) approve.disabled = true;
+          try {
+            await Api.saveCountLines(c.id, lines);
+            if (postToStock) await Api.approveCount(c.id);
+            if (save.isConnected) closeModal();
+            UI.ok(t('saved')); reload();
+          } catch (e) { UI.err(e, error); }
+          finally { saving = save.disabled = false; if (approve) approve.disabled = false; }
+        }
+        save.onclick = () => persist(false);
+        if (approve) approve.onclick = () => { confirm.hidden = false; yes.focus(); };
+        if (yes) {
+          box.querySelector('#cntBack').onclick = () => { confirm.hidden = true; approve.focus(); };
+          yes.onclick = () => persist(true);
+        }
       }
     });
   }

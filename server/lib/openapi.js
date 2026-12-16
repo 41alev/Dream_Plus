@@ -604,7 +604,13 @@ function buildOpenApiSpec() {
       '/stock/lots': {
         get: {
           tags: ['Stock'], summary: 'Partileri listele / List lots', security: bearerAuth,
-          parameters: [{ name: 'itemId', in: 'query', schema: { type: 'string' } }, { name: 'status', in: 'query', schema: { type: 'string' } }, { name: 'page', in: 'query', schema: { type: 'integer' } }],
+          parameters: [
+            { name: 'itemId', in: 'query', schema: { type: 'string' } },
+            { name: 'status', in: 'query', schema: { type: 'string' } },
+            { name: 'warehouseId', in: 'query', schema: { type: 'integer' } },
+            { name: 'usableOnly', in: 'query', description: 'Kullanılabilir ve tarihi geçmemiş partiler / Available and unexpired lots', schema: { type: 'boolean' } },
+            { name: 'page', in: 'query', schema: { type: 'integer' } }
+          ],
           responses: { 200: jsonResponse('Sayfalanmış liste', envelope('Lot')) }
         }
       },

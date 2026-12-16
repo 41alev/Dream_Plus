@@ -302,7 +302,6 @@ export default function PurchasingView() {
   }
 
   async function receiveDialog(poId) {
-    const warehouses = warehousesRef.current;
     let po;
     try { po = await Api.purchaseOrder(poId); } catch (e) { UI.errorState(null, e, typeof reload === 'function' ? reload : null); return; }
     const open = (po.items || []).filter(i => i.qty - (i.receivedQty || 0) > 1e-9);
@@ -312,48 +311,63 @@ export default function PurchasingView() {
       title: t('receive'), sub: `${po.poNo} · ${po.supplier || ''}`, size: 'xwide',
       body: `
         <div class="field-row three">
-          ${field(t('warehouse'), select('rcWh', warehouses.map(w => ({ v: w.id, l: w.name })), po.warehouseId))}
+          ${field(t('warehouse'), input('rcWh', { value: po.warehouse || '—', attrs: 'readonly' }))}
           ${field(t('waybillNo'), input('rcWaybill'))}
           ${field(t('customsNo'), input('rcCustoms'))}
         </div>
         <div class="section-title">${t('partialReceipt')}</div>
-        <div class="table-wrap"><table>
+        <p class="operation-hint">${UI.getLang() === 'tr' ? 'Yalnız gelen miktarları girin. Boş veya sıfır bırakılan satırlar işlenmez.' : 'Enter the quantities that arrived. Blank or zero lines are skipped.'}</p>
+        <button type="button" class="btn btn-ghost btn-sm" id="rcFill">${UI.getLang() === 'tr' ? 'Kalan miktarları doldur' : 'Fill remaining quantities'}</button>
+        <div class="table-wrap"><table class="operation-table">
           <thead><tr><th>${t('itemName')}</th><th class="num">${t('remainingQty')}</th><th class="num">${t('receivedQty')}</th>
             <th>${t('lotNo')}</th><th>${t('expiryDate')}</th><th>${t('toQuarantine')}</th></tr></thead>
           <tbody>${open.map(l => `
             <tr>
               <td>${esc(l.itemName)}</td>
-              <td class="num">${num(l.qty - (l.receivedQty || 0))}</td>
-              <td class="num"><input type="number" min="0" step="0.0001" class="rc-q" data-id="${l.id}" value="${l.qty - (l.receivedQty || 0)}" style="width:96px;text-align:right;background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text)"></td>
-              <td><input type="text" class="rc-lot" data-id="${l.id}" placeholder="${UI.getLang() === 'tr' ? 'ops.' : 'opt.'}" style="width:120px;background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text)"></td>
-              <td><input type="date" class="rc-exp" data-id="${l.id}" style="background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text)"></td>
-              <td style="text-align:center"><input type="checkbox" class="rc-q2" data-id="${l.id}" ${l.requiresIncomingInspection ? 'checked' : ''}></td>
+              <td class="num" data-caption="${esc(t('remainingQty'))}">${num(l.remainingQty)} ${esc(l.unit || '')}</td>
+              <td class="num"><input type="number" min="0" step="any" inputmode="decimal" class="rc-q" data-id="${l.id}" aria-label="${esc(t('receivedQty') + ' · ' + l.itemName)}"></td>
+              <td><input type="text" class="rc-lot" data-id="${l.id}" placeholder="${esc(t('lotNo'))}" aria-label="${esc(t('lotNo') + ' · ' + l.itemName)}"></td>
+              <td><input type="date" class="rc-exp" data-id="${l.id}" aria-label="${esc(t('expiryDate') + ' · ' + l.itemName)}"></td>
+              <td data-caption="${esc(t('toQuarantine'))}">${l.requiresIncomingInspection ? esc(t('quarantine')) : esc(t('available'))}</td>
             </tr>`).join('')}</tbody>
         </table></div>
-        ${field(t('notes'), input('rcNote'))}`,
+        ${field(t('notes'), input('rcNote'))}
+        <div class="alert crit" id="rcError" role="alert" tabindex="-1" hidden></div>`,
       footer: `<button class="btn btn-ghost" data-close>${t('cancel')}</button>
-               <button class="btn btn-primary" id="rcGo">${t('confirm')}</button>`,
+               <button class="btn btn-primary" id="rcGo">${t('receive')}</button>`,
       onOpen: (box) => {
-        box.querySelector('#rcGo').onclick = async () => {
+        const submit = /** @type {HTMLButtonElement} */ (box.querySelector('#rcGo'));
+        const error = /** @type {HTMLElement} */ (box.querySelector('#rcError'));
+        const quantities = [...box.querySelectorAll('.rc-q')].map(el => /** @type {HTMLInputElement} */ (el));
+        const byId = new Map(open.map(line => [String(line.id), line]));
+        box.querySelector('#rcFill').onclick = () => {
+          quantities.forEach(input => { input.value = String(byId.get(input.dataset.id).remainingQty); });
+          error.hidden = true;
+        };
+        submit.onclick = async () => {
+          if (submit.disabled) return;
+          error.hidden = true;
           const lines = [];
-          box.querySelectorAll('.rc-q').forEach(inp => {
-            const q = Number(/** @type {FormField} */ (inp).value);
-            if (!(q > 0)) return;
+          for (const inp of quantities) {
+            if (!inp.reportValidity()) return;
+            const q = Number(inp.value);
+            if (!(q > 0)) continue;
             lines.push({
               poItemId: Number(inp.dataset.id), qty: q,
               lotNo: /** @type {FormField} */ (box.querySelector(`.rc-lot[data-id="${inp.dataset.id}"]`))?.value || undefined,
-              expiryDate: /** @type {FormField} */ (box.querySelector(`.rc-exp[data-id="${inp.dataset.id}"]`))?.value || undefined,
-              toQuarantine: /** @type {HTMLInputElement} */ (box.querySelector(`.rc-q2[data-id="${inp.dataset.id}"]`))?.checked || false
+              expiryDate: /** @type {FormField} */ (box.querySelector(`.rc-exp[data-id="${inp.dataset.id}"]`))?.value || undefined
             });
-          });
-          if (!lines.length) return UI.toast(UI.getLang() === 'tr' ? 'En az bir kalem girin.' : 'Enter at least one line.');
+          }
+          if (!lines.length) return UI.err(UI.getLang() === 'tr' ? 'En az bir gelen miktar girin.' : 'Enter at least one received quantity.', error);
+          submit.disabled = true;
           try {
             await Api.receivePO(poId, {
-              warehouseId: intVal('rcWh'), waybillNo: val('rcWaybill'),
+              waybillNo: val('rcWaybill'),
               customsDeclNo: val('rcCustoms'), notes: val('rcNote'), lines
             });
-            closeModal(); UI.ok(t('saved')); reload();
-          } catch (e) { UI.err(e); }
+            if (submit.isConnected) closeModal();
+            UI.ok(t('saved')); reload();
+          } catch (e) { UI.err(e, error); } finally { submit.disabled = false; }
         };
       }
     });

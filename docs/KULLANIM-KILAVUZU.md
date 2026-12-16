@@ -157,12 +157,12 @@ Onay eşikleri Yönetim ekranından tanımlanır.
 
 Sipariş satırındaki **Teslim Al** düğmesine basın.
 
-- **Kısmi teslim alabilirsiniz.** Gelen miktarı girin; kalan miktar siparişte açık kalır ve
-  sipariş "Kısmi teslim" durumuna geçer.
+- Kısmi teslimde yalnız gelen miktarları girin. Teslim edilmeyen miktar siparişte açık kalır.
+  Teslimat tam ise **Kalan miktarları doldur** düğmesini kullanın.
 - Her teslimat için **irsaliye no** girin; sonradan hangi partinin hangi sevkiyatla geldiğini
   bulmanız gerekebilir.
 - **Parti no** girerseniz izlenebilirlik zinciri kurulur.
-- **Karantinaya al** işaretliyse mal kalite onayına düşer.
+- Ekran, siparişin deposunu ve kalite kontrolü nedeniyle karantinaya alınacak ürünleri gösterir.
 
 ### Varış maliyeti (landed cost)
 
@@ -297,7 +297,8 @@ Sevkiyat oluştururken **parti seçimi** iki türlü olur:
 
 - **Otomatik (FEFO):** Sistem son kullanma tarihi en yakın partiden başlayarak seçer. Çoğu durumda
   doğru olan budur — eski mal önce çıkar.
-- **Elle:** Belirli bir partiyi sevk etmeniz gerekiyorsa listeden seçin.
+- **Elle:** Belirli bir partiyi sevk etmeniz gerekiyorsa listeden seçin. Depo seçtiğinizde
+  liste o depodaki kullanılabilir, son kullanma tarihi geçmemiş partileri gösterir.
 
 **Kasa ölçüleri** girerseniz sevk irsaliyesinde toplam ağırlık ve hacim hesaplanır.
 İhracatta bu bilgiler nakliyeci için gereklidir.

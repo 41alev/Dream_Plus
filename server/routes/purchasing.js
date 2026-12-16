@@ -431,11 +431,12 @@ function approvalRequired(totalBase) {
 }
 
 function serializePO(r) {
-  const items = db.prepare(`SELECT pi.*, i.unit FROM po_items pi LEFT JOIN items i ON i.id = pi.item_id WHERE pi.po_id = ?`)
+  const items = db.prepare(`SELECT pi.*, i.unit, i.requires_incoming_inspection FROM po_items pi LEFT JOIN items i ON i.id = pi.item_id WHERE pi.po_id = ?`)
     .all(r.id).map(x => ({
       id: x.id, itemId: x.item_id, itemName: x.item_name, unit: x.unit, qty: x.qty,
       receivedQty: x.received_qty, rejectedQty: x.rejected_qty, remainingQty: x.qty - x.received_qty,
-      price: x.price, currency: x.currency, fxRate: x.fx_rate, tolerancePct: x.over_delivery_tolerance_pct
+      price: x.price, currency: x.currency, fxRate: x.fx_rate, tolerancePct: x.over_delivery_tolerance_pct,
+      requiresIncomingInspection: !!x.requires_incoming_inspection
     }));
   const wh = r.warehouse_id ? db.prepare('SELECT name FROM warehouses WHERE id = ?').get(r.warehouse_id) : null;
   const receipts = db.prepare(`SELECT id, receipt_no, received_at, waybill_no, reversed_at, reversal_reason

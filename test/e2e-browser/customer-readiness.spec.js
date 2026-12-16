@@ -147,6 +147,71 @@ test('clearing a saved count removes the quantity without turning it into zero',
   expect(saved.lines.find(row => row.id === line.id)).toMatchObject({ countedQty: null, difference: null });
 });
 
+test('mobile receipt starts empty, retains entries after an error and posts to the shown warehouse', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page);
+  const [supplier] = (await api(page, 'GET', '/purchasing/suppliers?pageSize=1')).data;
+  const [warehouse] = await api(page, 'GET', '/warehouses');
+  const item = await api(page, 'POST', '/items', { name: 'Receipt UI test', requiresIncomingInspection: true });
+  const order = await api(page, 'POST', '/purchasing/orders', { supplierId: supplier.id,
+    warehouseId: warehouse.id, items: [{ itemId: item.id, qty: 2, price: 1 }] });
+  await page.evaluate(() => window.eval('App').go('purchasing'));
+  await page.locator(`[data-receive="${order.id}"]`).click();
+  const qty = page.locator('.rc-q').first();
+  await expect(qty).toHaveValue('');
+  await expect(page.locator('#rcWh')).toHaveAttribute('readonly', '');
+  await expect(page.locator('.operation-table')).toContainText('Karantina');
+  await page.locator('#rcGo').click();
+  await expect(page.locator('#rcError')).toBeVisible();
+  await page.locator('#rcFill').click();
+  await expect(qty).toHaveValue('2');
+  await qty.fill('1');
+  const route = `**/api/purchasing/orders/${order.id}/receipts`;
+  await page.route(route, r => r.fulfill({ status: 503, json: { error: 'Receipt unavailable' } }));
+  await page.locator('#rcGo').click();
+  await expect(page.locator('#rcError')).toContainText('Receipt unavailable');
+  await expect(qty).toHaveValue('1');
+  await page.unroute(route);
+  await page.locator('#rcGo').click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  const lots = await api(page, 'GET', `/stock/lots?itemId=${item.id}`);
+  expect(lots.data[0]).toMatchObject({ qty: 1, warehouseId: warehouse.id, status: 'quarantine' });
+});
+
+test('shipment rejects unfinished lines and filters manual lots by warehouse and expiry', async ({ page }) => {
+  await login(page);
+  const [warehouse, other] = await api(page, 'GET', '/warehouses');
+  const item = await api(page, 'POST', '/items', { name: 'AAA Shipment usability' });
+  for (const [lotNo, warehouseId, expiryDate] of [
+    ['SHIP-LIVE', warehouse.id, undefined],
+    ['SHIP-OLD', warehouse.id, '2020-01-01'],
+    ['SHIP-OTHER', other.id, undefined]
+  ]) await api(page, 'POST', '/stock/move', { itemId: item.id, type: 'in', qty: 5, warehouseId, lotNo, expiryDate });
+  await goToView(page, 'sales');
+  await page.getByRole('tab', { name: 'Sevkiyatlar' }).click();
+  await page.locator('#shNew').click();
+  const itemSelect = page.locator('[data-f="itemId"]');
+  await page.locator('#shLines input[type="search"]').fill('AAA Shipment usability');
+  await expect(itemSelect.locator('option')).toHaveCount(2);
+  await expect(itemSelect).toHaveValue('');
+  await itemSelect.selectOption(item.id);
+  await page.locator('#shWh').selectOption(String(warehouse.id));
+  const lots = page.locator('.lot-sel');
+  await expect(lots.locator('option')).toHaveCount(2);
+  await expect(lots).toContainText('SHIP-LIVE');
+  await page.locator('#shDest').fill('Teslim noktası');
+  await page.locator('[data-f="qty"]').fill('');
+  await page.locator('#shGo').click();
+  await expect(page.locator('#shError')).toBeVisible();
+  await expect(page.locator('#shDest')).toHaveValue('Teslim noktası');
+  await page.locator('[data-f="qty"]').fill('2');
+  await lots.selectOption({ label: await lots.locator('option').last().textContent() });
+  await page.locator('#shGo').click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  const current = await api(page, 'GET', `/stock/lots?itemId=${item.id}`);
+  expect(current.data.find(lot => lot.lotNo === 'SHIP-LIVE').qty).toBe(3);
+});
+
 test('dashboard load failure can be retried and preserves readable error text', async ({ page }) => {
   await page.route('**/api/reports/summary', route => route.fulfill({ status: 503,
     contentType: 'application/json', body: JSON.stringify({ error: 'Panel <bakım> & tekrar' }) }));
