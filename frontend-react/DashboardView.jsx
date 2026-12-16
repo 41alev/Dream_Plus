@@ -49,6 +49,9 @@ export default function DashboardView() {
     const { s, tr } = state;
     const btn = document.getElementById('dashRefresh');
     if (btn) btn.onclick = load;
+    document.querySelectorAll('#view-dashboard [data-dash-lot]').forEach(button => {
+      button.onclick = () => App.traceLot(button.dataset.dashLot);
+    });
     document.querySelectorAll('[data-dash-go]').forEach(b => {
       const activate = () => {
         let intent = {};
@@ -142,7 +145,8 @@ export default function DashboardView() {
       </div>
     </section>` : ''}
 
-    <div class="stat-row">
+    <h3 class="dashboard-section-title">${UI.getLang() === 'tr' ? 'Stok ve satın alma' : 'Inventory and purchasing'}</h3>
+    <div class="stat-row dashboard-financials">
       ${metric(t('kpiStockValue'), '₺' + money(s.totalValueTRY), { kind: 'info', icon: UI.ICONS.inventory, view: 'items' })}
       ${metric(t('kpiQuarantine'), '₺' + money(s.quarantineValueTRY), { kind: s.quarantineValueTRY ? 'warn' : 'ok', icon: UI.ICONS.alert, sub: t('quarantine'), view: 'lots', intent: { filters: { status: 'quarantine' } } })}
       ${metric(t('kpiBlocked'), '₺' + money(s.blockedValueTRY), { kind: s.blockedValueTRY ? 'crit' : 'ok', icon: UI.ICONS.shield, view: 'lots', intent: { filters: { status: 'blocked' } } })}
@@ -153,7 +157,8 @@ export default function DashboardView() {
         icon: UI.ICONS.cart, view: 'purchasing', intent: { tab: 'orders', attention: 'incoming' } })}
     </div>
 
-    <div class="stat-row">
+    <h3 class="dashboard-section-title">${UI.getLang() === 'tr' ? 'Operasyon takibi' : 'Operations'}</h3>
+    <div class="stat-row dashboard-operations">
       ${metric(t('kpiLowStock'), s.lowStockCount, { kind: s.lowStockCount ? 'warn' : 'ok', icon: UI.ICONS.alert, view: 'items', intent: { filters: { lowOnly: true } } })}
       ${metric(t('kpiExpiring'), s.expiringCount, { kind: s.expiringCount ? 'crit' : 'ok', icon: UI.ICONS.clock, view: 'lots', intent: { filters: { expiringDays: '30' } } })}
       ${metric(t('kpiOverduePO'), s.overduePOCount, { kind: s.overduePOCount ? 'crit' : 'ok', icon: UI.ICONS.clock, view: 'purchasing', intent: { tab: 'orders', attention: 'overdue' } })}
@@ -164,14 +169,7 @@ export default function DashboardView() {
       ${metric(t('kpiCalibration'), s.calibrationDueCount, { kind: s.calibrationDueCount ? 'warn' : 'ok', icon: UI.ICONS.clock, view: 'quality', intent: { tab: 'equipment' } })}
     </div>
 
-    <div class="grid-2">
-      ${card(t('chartTrend'), hasTrend ? '<div class="chart-wrap clickable" role="button" tabindex="0" data-dash-go="reports" data-dash-intent=\'' + esc(JSON.stringify({ tab: 'trends' })) + '\' aria-label="' + esc(t('chartTrend') + ' · ' + detailLabel) + '"><canvas id="chTrend" role="img" aria-label="' + esc(t('chartTrend')) + '"></canvas></div>' : emptyChart(UI.getLang() === 'tr' ? 'Trend verisi bekleniyor' : 'Waiting for trend data', UI.getLang() === 'tr' ? 'Stok hareketleri oluştukça aylık değişim burada görünür.' : 'Monthly movement appears here after stock transactions.'), chartAction('reports', { tab: 'trends' }))}
-      ${card(t('chartStockStatus'), hasStatus ? '<div class="chart-wrap clickable"><canvas id="chStatus" role="img" aria-label="' + esc(t('chartStockStatus')) + '"></canvas></div>' : emptyChart(UI.getLang() === 'tr' ? 'Dağılım henüz oluşmadı' : 'No distribution yet', UI.getLang() === 'tr' ? 'Parti ve stok kayıtları eklendiğinde durum dağılımı gösterilir.' : 'Status distribution appears after lot and stock records are added.'), chartAction('lots'))}
-    </div>
-
-    ${card(t('chartCategoryValue'), hasCategory ? '<div class="chart-wrap clickable"><canvas id="chCat" role="img" aria-label="' + esc(t('chartCategoryValue')) + '"></canvas></div>' : emptyChart(UI.getLang() === 'tr' ? 'Kategori değeri yok' : 'No category value yet', UI.getLang() === 'tr' ? 'Maliyetli stok oluştuğunda kategori karşılaştırması burada görünür.' : 'Category comparison appears when valued stock is available.'), chartAction('items'))}
-
-    <div class="grid-2">
+    <div class="grid-2 dashboard-detail-lists">
       ${card(t('lowStockList'), table([
         { key: 'name', label: t('itemName'), render: r => `<button class="link-btn" data-dash-go="items" data-dash-intent='${esc(JSON.stringify({ filters: { q: r.name, lowOnly: true } }))}'>${esc(r.name)}</button>` },
         { key: 'warehouse', label: t('warehouse'), render: r => esc(r.warehouse || '—') },
@@ -181,15 +179,22 @@ export default function DashboardView() {
 
       ${card(t('expiringList'), table([
         { key: 'itemName', label: t('itemName') },
-        { key: 'lotNo', label: t('lotNo'), render: r => `<span class="mono">${esc(r.lotNo || '—')}</span>` },
+        { key: 'lotNo', label: t('lotNo'), render: r => `<button type="button" class="link-btn mono" data-dash-lot="${esc(r.lotId)}" aria-label="${esc(t('traceability') + ' · ' + (r.lotNo || r.itemName))}">${esc(r.lotNo || t('traceability'))}</button>` },
         { key: 'qty', label: t('qty'), num: true, render: r => `${num(r.qty)} ${esc(r.unit || '')}` },
         {
           key: 'expiryDate', label: t('expiryDate'), render: r => r.daysLeft < 0
             ? `<span class="badge crit">${t('expired')} · ${dt(r.expiryDate)}</span>`
-            : `<span class="badge warn">${num(r.daysLeft)} ${t('daysLeft')}</span>`
+            : `<span class="badge warn">${r.daysLeft === 0 ? (UI.getLang() === 'tr' ? 'Bugün' : 'Today') : num(r.daysLeft) + ' ' + t('daysLeft')}</span>`
         }
       ], s.expiringList, { emptyText: t('noData') }), '', true)}
-    </div>`;
+    </div>
 
-  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+    <div class="grid-2 dashboard-charts">
+      ${card(t('chartTrend'), hasTrend ? '<div class="chart-wrap clickable" role="button" tabindex="0" data-dash-go="reports" data-dash-intent=\'' + esc(JSON.stringify({ tab: 'trends' })) + '\' aria-label="' + esc(t('chartTrend') + ' · ' + detailLabel) + '"><canvas id="chTrend" role="img" aria-label="' + esc(t('chartTrend')) + '"></canvas></div>' : emptyChart(UI.getLang() === 'tr' ? 'Trend verisi bekleniyor' : 'Waiting for trend data', UI.getLang() === 'tr' ? 'Stok hareketleri oluştukça aylık değişim burada görünür.' : 'Monthly movement appears here after stock transactions.'), chartAction('reports', { tab: 'trends' }))}
+      ${card(t('chartStockStatus'), hasStatus ? '<div class="chart-wrap clickable"><canvas id="chStatus" role="img" aria-label="' + esc(t('chartStockStatus')) + '"></canvas></div>' : emptyChart(UI.getLang() === 'tr' ? 'Dağılım henüz oluşmadı' : 'No distribution yet', UI.getLang() === 'tr' ? 'Parti ve stok kayıtları eklendiğinde durum dağılımı gösterilir.' : 'Status distribution appears after lot and stock records are added.'), chartAction('lots'))}
+    </div>
+
+    ${card(t('chartCategoryValue'), hasCategory ? '<div class="chart-wrap clickable"><canvas id="chCat" role="img" aria-label="' + esc(t('chartCategoryValue')) + '"></canvas></div>' : emptyChart(UI.getLang() === 'tr' ? 'Kategori değeri yok' : 'No category value yet', UI.getLang() === 'tr' ? 'Maliyetli stok oluştuğunda kategori karşılaştırması burada görünür.' : 'Category comparison appears when valued stock is available.'), chartAction('items'))}`;
+
+  return <div className="dashboard-layout" dangerouslySetInnerHTML={{ __html: html }} />;
 }

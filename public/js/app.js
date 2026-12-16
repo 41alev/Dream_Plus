@@ -93,7 +93,7 @@ const App = (() => {
     document.documentElement.dataset.theme = next;
     localStorage.setItem('dp_theme', next);
     updateThemeControls();
-    if (current) go(current);
+    UI.refreshChartTheme();
   }
   function currentDensity() { return document.body.dataset.density === 'compact' ? 'compact' : 'comfortable'; }
   function updateDensityControl() {

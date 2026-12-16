@@ -4,7 +4,7 @@ const { requireAuth } = require('../middleware/auth');
 const { validate, z, optionalDate } = require('../middleware/validate');
 const { AppError, uuid, toBase, logAudit } = require('../lib/core');
 const { companyIdOf } = require('../lib/tenant');
-const { today: todayStr, addDays, toLocalDateStr } = require('../lib/dates');
+const { today: todayStr, addDays, daysBetween, toLocalDateStr } = require('../lib/dates');
 const pivot = require('../services/pivot');
 
 const router = express.Router();
@@ -91,7 +91,7 @@ router.get('/summary', (req, res) => {
       qty: i.usable_qty, physicalQty: i.qty_cache, unit: i.unit, minStock: i.min_stock })),
     expiringList: expiring.slice(0, 50).map(l => ({
       lotId: l.id, itemName: l.item_name, lotNo: l.lot_no, qty: l.qty, unit: l.unit,
-      expiryDate: l.expiry_date, daysLeft: Math.floor((new Date(l.expiry_date).getTime() - Date.now()) / DAY), status: l.status
+      expiryDate: l.expiry_date, daysLeft: daysBetween(todayStr(), l.expiry_date), status: l.status
     }))
   });
 });

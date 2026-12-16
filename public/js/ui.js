@@ -505,6 +505,29 @@ const UI = (() => {
 
   /* ---------- charts ---------- */
   const charts = {};
+  function refreshChartTheme() {
+    const styles = getComputedStyle(document.documentElement);
+    const text = styles.getPropertyValue('--text').trim();
+    const grid = styles.getPropertyValue('--border-soft').trim();
+    const panel = styles.getPropertyValue('--panel').trim();
+    for (const [id, instance] of Object.entries(charts)) {
+      if (!instance.canvas?.isConnected) {
+        instance.destroy();
+        delete charts[id];
+        continue;
+      }
+      if (instance.options.plugins?.legend?.labels) instance.options.plugins.legend.labels.color = text;
+      for (const axis of ['x', 'y']) {
+        const scale = instance.options.scales?.[axis];
+        if (scale?.ticks) scale.ticks.color = text;
+        if (scale?.grid) scale.grid.color = grid;
+      }
+      if (instance.config.type === 'doughnut' || instance.config.type === 'pie') {
+        instance.data.datasets.forEach(dataset => { dataset.borderColor = panel; });
+      }
+      instance.update('none');
+    }
+  }
   function chart(canvasId, config) {
     const el = document.getElementById(canvasId);
     if (!el || typeof Chart === 'undefined') return;
@@ -526,6 +549,7 @@ const UI = (() => {
       });
     }
     config.options = Object.assign({ responsive: true, maintainAspectRatio: false }, config.options || {});
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) config.options.animation = false;
     const plugins = config.options.plugins || {};
     const legend = plugins.legend || {};
     const tooltip = plugins.tooltip || {};
@@ -805,7 +829,7 @@ const UI = (() => {
     field, input, textarea, select, checkbox, val, numVal, intVal, checked,
     table, pager, card, stat, loading, tabs, emptyState, initTableControls, initEmptyStates,
     lotStatusBadge, stockStatus, poStatusBadge, prodStatusBadge, shipStatusBadge, originBadge, roleLabel,
-    chart, PALETTE, printDoc, clearPrintCache, loadPrintConfig, exportCsv, downloadJson, icon, ICONS,
+    chart, refreshChartTheme, PALETTE, printDoc, clearPrintCache, loadPrintConfig, exportCsv, downloadJson, icon, ICONS,
     debounce, can, onBarcodeScan, enhanceSelects, missingOption, errorState
   };
 })();

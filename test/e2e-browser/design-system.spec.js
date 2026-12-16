@@ -4,6 +4,38 @@ const { test, expect } = require('@playwright/test');
 const { login, goToView } = require('./helpers');
 
 test.describe('Ürün tasarım sistemi', () => {
+  test('tema değişince ürün filtresi korunur ve panel grafiği yeni temaya uyar', async ({ page }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await login(page);
+    await page.waitForFunction(() => Boolean(Chart.getChart('chStatus')));
+    await page.screenshot({ path: testInfo.outputPath('panel-acik.png'), fullPage: true });
+    const before = await page.evaluate(() => Chart.getChart('chStatus').options.plugins.legend.labels.color);
+    await page.locator('#themeToggle').click();
+    await expect.poll(() => page.evaluate(() => Chart.getChart('chStatus').options.plugins.legend.labels.color)).not.toBe(before);
+    await page.screenshot({ path: testInfo.outputPath('panel-koyu.png'), fullPage: true });
+
+    await goToView(page, 'items');
+    await page.locator('#fLow').click();
+    await expect(page.locator('#fLow')).toHaveClass(/active/);
+    await page.locator('#themeToggle').click();
+    await expect(page.locator('#fLow')).toHaveClass(/active/);
+  });
+
+  test('telefon panelinde kartlar iki sütunda kalır ve partiye doğrudan gidilir', async ({ page }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await login(page);
+    const row = page.locator('.dashboard-operations');
+    await expect(row).toBeVisible();
+    const columns = await row.evaluate(node => node.ownerDocument.defaultView.getComputedStyle(node).gridTemplateColumns);
+    expect(columns.split(' ')).toHaveLength(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: testInfo.outputPath('panel-telefon.png'), fullPage: true });
+    await page.locator('[data-dash-lot]').first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
   test('görsel varlıklar yerelden yüklenir ve tema tercihi kalıcıdır', async ({ page }) => {
     const external = [];
     page.on('request', request => {

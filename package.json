@@ -1,6 +1,6 @@
 {
   "name": "dream-plus",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "Dream Plus - Warehouse, Production, Purchasing, Quality Management System",
   "main": "server/index.js",
   "scripts": {
