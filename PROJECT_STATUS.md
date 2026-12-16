@@ -1,5 +1,21 @@
 # PROJECT_STATUS.md
 
+## 16 Aralık 2026 — 2.0.7, kurulum ve kurtarma provası
+
+Windows üzerinde kaynak ve kurtarma için iki ayrı temiz müşteri paketi
+kuruldu. Üretim bağımlılıkları kilitli ağaçtan kuruldu. İlk yönetici girişi,
+stok kaydı, gerçek ek yükleme ve indirme, tam yedek doğrulama, hasarlı
+paketin reddi ve boş konuma geri yükleme sınandı. Prova betiği
+`.ai-team/checks/install-restore.cjs` altında yeniden çalıştırılabilir.
+
+Docker paketindeki hazır arayüz dosyaları ve sürüm bilgisi çalışma
+imajına dahil edildi. Kaynaktan imaj derlerken gereken bakım kilidi
+modülü de derleme aşamasına eklendi. Docker yapılandırması paket testiyle
+kontrol edildi. Bu makinede Docker ve yükseltilmiş Windows oturumu
+bulunmadığından gerçek konteyner ve otomatik başlatma görevi provası
+müşteri hedefinde açık. Müşterinin TLS adresi, tesis dışı yedek hedefi
+ve kendi verisiyle pilot kabul ayrıca doğrulanmalı.
+
 ## 15 Aralık 2026 — 2.0.6, müşteri ve kullanıcı akışları
 
 İlk açılışta panelden veri aktarımı doğrudan açılır. Satın alma ekranı

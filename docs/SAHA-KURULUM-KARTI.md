@@ -37,7 +37,7 @@ Firma sana "şu bilgisayara/sunucuya kur" diyecek. Kontrol et:
 # Node.js 22 kurulu değilse önce onu kur (nodejs.org veya yanındaki dosyadan)
 
 # Proje klasörünü sunucuya kopyala, içine gir, sonra:
-npm install --omit=dev
+npm ci --omit=dev
 ```
 
 **Windows'ta** (PowerShell):

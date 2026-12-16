@@ -112,6 +112,12 @@ Sırayla:
 
 ## Yedekleme
 
+Yeni makinede aynı sürüm müşteri paketini açıp bağımlılıkları kurun. Veri
+yollarını ve kurulum ayarlarını hazırlayın. Sunucuyu başlatmadan tam yedeği
+doğrulayıp geri yükleyin. Kurulumun `.env` dosyasını, varsa lisans dosyasını
+ve TLS yapılandırmasını ayrıca güvenli şekilde saklayın. Geri dönüş sonunda
+giriş yapın, stoktan örnek bir kayıt ve ekli bir belge açın.
+
 Sunucu 24 saatte bir otomatik yedek alır ve son 14 kopyayı saklar.
 
 ```bash
@@ -126,8 +132,10 @@ Tam yedek `.bundle` dizinidir: `database.sqlite`, `uploads/` ve SHA-256
 manifesti içerir. Paketi **dizin olarak, tüm içeriğiyle** taşıyın. Geri yükleme
 veritabanı bütünlüğünü, belge referanslarını ve her dosyanın karmasını doğrular;
 bozuk veya eksik paketi reddeder. Mevcut DB ve yüklemeler `.pre-restore-<zaman>`
-güvenlik kopyalarında tutulur; yer değiştirme yarıda kesilirse eski çift geri
-alınır. Eski yalnız-DB `.sqlite` yedekleri için `npm run restore -- ...` komutu
+güvenlik kopyalarında tutulur. Komutun yakaladığı dosya taşıma hatasında eski
+veriler geri alınır. Elektrik kesintisi veya sürecin zorla sonlandırılması
+halinde sunucuyu açmadan yedeği ve güvenlik kopyalarını kontrol edin. Eski
+yalnız-DB `.sqlite` yedekleri için `npm run restore -- ...` komutu
 desteklenir; bu komut belgeleri geri getirmez.
 
 > **Sunucuyu durdurmadan geri yükleme yapmayın.** Sunucu, yükseltme ve geri yükleme aynı bakım kilidini kullanır. Çalışan sunucuda geri yükleme/yükseltme `--force` ile bile engellenir. Geri yükleme ayrıca boş olmayan WAL dosyasını reddeder. Beklenmedik kapanıştan sonra önce aynı sürüm sunucuyu açıp normal şekilde kapatarak WAL kurtarmasını tamamlayın. `.maintenance-lock.sqlite` dosyasını çalışan süreç varken silmeyin; süreç kapandığında kilit otomatik bırakılır.
@@ -168,7 +176,7 @@ indirip tam paket dizinini `npm run restore:full -- <indirilen-paket>` ile geri 
 #    (Windows tek tık kurulumda: schtasks /End /TN DreamPlus — bitince /Run)
 # 2. Yeni sürümü açın (data/ klasörünü KORUYUN)
 # 3. Bağımlılıkları güncelleyin
-npm install --omit=dev
+npm ci --omit=dev
 
 # 4. Yükseltmeyi çalıştırın
 npm run upgrade

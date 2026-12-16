@@ -53,6 +53,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \\
 
 WORKDIR /app
 COPY package*.json ./
+COPY .npmrc ./
 RUN npm ci --omit=dev
 
 FROM node:22-slim
@@ -62,6 +63,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 
 WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
+COPY package.json ./package.json
 COPY server/ ./server/
 COPY public/ ./public/
 
@@ -136,6 +138,10 @@ function writeCustomerManifests(target) {
   fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n');
 
   fs.writeFileSync(path.join(target, 'Dockerfile'), CUSTOMER_DOCKERFILE);
+  // The source image builds dist itself. The customer image needs the prebuilt dist.
+  const dockerIgnore = path.join(target, '.dockerignore');
+  fs.chmodSync(dockerIgnore, 0o644);
+  fs.writeFileSync(dockerIgnore, fs.readFileSync(dockerIgnore, 'utf8').replace(/^public\/dist\r?\n/m, ''));
 }
 
 function assertClean(files, base) {

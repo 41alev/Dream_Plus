@@ -46,6 +46,11 @@ try {
   const runtimeStage = customerDockerfile.slice(customerDockerfile.lastIndexOf('\nFROM '));
   assert(!/python3|\bmake\b|g\+\+/.test(runtimeStage), 'compiler toolchain leaked into runtime Docker stage');
   assert.deepEqual(verifyRelease(r.target), []);
+  assert.match(runtimeStage, /^COPY package\.json \.\/package\.json$/m);
+  const customerContext = fs.readFileSync(path.join(r.target, '.dockerignore'), 'utf8');
+  assert.match(customerContext, /^!public\/\*\*\r?$/m);
+  assert.doesNotMatch(customerContext, /^public\/dist\r?$/m);
+  assert.match(customerContext, /^!\.npmrc\r?$/m);
   console.log(`✓ package has ${r.fileCount} files; no secrets, data, tests or internal notes; manifest verifies`);
 
   fs.appendFileSync(path.join(r.target, 'server', 'index.js'), '\n// tampered\n');

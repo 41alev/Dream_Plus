@@ -9,8 +9,10 @@ FROM node:22-slim AS builder
 
 WORKDIR /app
 COPY package*.json ./
+COPY .npmrc ./
 RUN npm ci
 COPY scripts/build-frontend.js ./scripts/build-frontend.js
+COPY server/lib/maintenance-lock.js ./server/lib/maintenance-lock.js
 COPY frontend-react/ ./frontend-react/
 RUN npm run build
 
@@ -28,6 +30,7 @@ WORKDIR /app
 
 # Bağımlılıklar önce kopyalanır: kaynak değişince npm katmanı yeniden kurulmaz
 COPY package*.json ./
+COPY .npmrc ./
 RUN npm ci --omit=dev
 
 COPY server/ ./server/
