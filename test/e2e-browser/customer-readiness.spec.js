@@ -149,7 +149,7 @@ test('clearing a saved count removes the quantity without turning it into zero',
 
 test('mobile receipt starts empty, retains entries after an error and posts to the shown warehouse', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await login(page);
+  await login(page, 'operator', 'Operator123!');
   const [supplier] = (await api(page, 'GET', '/purchasing/suppliers?pageSize=1')).data;
   const [warehouse] = await api(page, 'GET', '/warehouses');
   const item = await api(page, 'POST', '/items', { name: 'Receipt UI test', requiresIncomingInspection: true });
@@ -179,7 +179,7 @@ test('mobile receipt starts empty, retains entries after an error and posts to t
 });
 
 test('shipment rejects unfinished lines and filters manual lots by warehouse and expiry', async ({ page }) => {
-  await login(page);
+  await login(page, 'operator', 'Operator123!');
   const [warehouse, other] = await api(page, 'GET', '/warehouses');
   const item = await api(page, 'POST', '/items', { name: 'AAA Shipment usability' });
   for (const [lotNo, warehouseId, expiryDate] of [

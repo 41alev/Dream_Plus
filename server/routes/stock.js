@@ -91,6 +91,7 @@ const moveSchema = z.object({
   lotNo: z.string().max(1000).optional(),
   expiryDate: z.string().refine(isValidLocalDate, 'Geçerli takvim tarihi gerekli / Valid calendar date required').nullable().optional(),
   unitCost: z.coerce.number().min(0).optional(),
+  status: z.enum(['available', 'quarantine']).optional(),
   note: z.string().max(5000).optional()
 });
 
@@ -114,7 +115,7 @@ router.post('/move', requirePermission('stock.write'), validate(moveSchema), (re
           itemId: item.id, warehouseId, qty: b.qty,
           lotNo: b.lotNo || nextNumber('lot', 'LOT'), expiryDate: b.expiryDate || null,
           unitCostBase: b.unitCost != null ? b.unitCost : item.avg_cost,
-          sourceType: 'manual', note: b.note, userId: req.user.id
+          status: b.status, sourceType: 'manual', note: b.note, userId: req.user.id
         });
         logAudit(req, 'auditStockIn', { entityType: 'item', entityId: item.id, detail: `${item.name} +${b.qty}` });
         return { lotId };

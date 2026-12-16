@@ -131,7 +131,8 @@ function buildOpenApiSpec() {
           properties: {
             itemId: { type: 'string' }, type: { type: 'string', enum: ['in', 'out'] }, qty: { type: 'number' },
             warehouseId: { type: 'integer' }, lotNo: { type: 'string' }, expiryDate: { type: 'string', format: 'date', nullable: true },
-            unitCost: { type: 'number' }, note: { type: 'string' }
+            unitCost: { type: 'number' }, note: { type: 'string' },
+            status: { type: 'string', enum: ['available', 'quarantine'], description: 'Stok girişindeki parti durumu / Lot status on stock receipt' }
           }
         },
         Supplier: {

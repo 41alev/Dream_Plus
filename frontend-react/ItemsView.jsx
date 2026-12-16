@@ -36,9 +36,6 @@ export default function ItemsView() {
   const suppliersRef = useRef([]);
   const allItemsRef = useRef([]);
   const firstLoadRef = useRef(true);
-  const stopWedgeRef = useRef(null);
-  const scanStreamRef = useRef(null);
-  const scanTimerRef = useRef(null);
 
   const reload = useCallback(() => setReloadToken(x => x + 1), []);
 
@@ -111,68 +108,81 @@ export default function ItemsView() {
   }
 
   /* ---------- barkod tarama ---------- */
-  // ref: bileşen her yeniden render olduğunda fonksiyon gövdesi baştan
-  // çalışır — düz `let` kullanılsaydı tarama sırasında bir render daha
-  // olması durumunda kamera/dinleyici referansı sessizce sıfırlanırdı.
   function scanDialog() {
+    let active = true, searching = false, stopWedge, stopCamera;
     modal({
       title: UI.getLang() === 'tr' ? 'Barkod Tara' : 'Scan Barcode',
       sub: UI.getLang() === 'tr' ? 'Okuyucu ile okutun veya elle girin' : 'Scan with a reader or type manually',
-      body: `<div id="scanArea" style="background:#000;border-radius:8px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;margin-bottom:12px;color:#6C7278;font-size:12.5px;position:relative;overflow:hidden">
+      body: `<div id="scanArea" class="barcode-preview">
                ${UI.getLang() === 'tr' ? 'Kamera başlatılıyor…' : 'Starting camera…'}</div>
-             ${field(t('barcode'), input('scanInput', { attrs: 'inputmode="numeric" autofocus' }))}`,
-      footer: `<button class="btn btn-ghost" data-close>${t('close')}</button>`,
+             ${field(t('barcode'), input('scanInput', { attrs: 'autofocus autocomplete="off"' }))}
+             <div class="alert crit" id="scanError" role="alert" tabindex="-1" hidden></div>`,
+      footer: `<button class="btn btn-ghost" data-close>${t('close')}</button>
+               <button class="btn btn-primary" id="scanGo">${UI.getLang() === 'tr' ? 'Ürünü bul' : 'Find item'}</button>`,
+      onClose: () => { active = false; stopWedge?.(); stopCamera?.(); },
       onOpen: (box) => {
-        const inp = box.querySelector('#scanInput');
-        inp.dataset.barcodeTarget = '1';
-        inp.focus();
-        inp.onkeydown = e => { if (e.key === 'Enter' && /** @type {FormField} */ (inp).value.trim()) { e.preventDefault(); lookup(/** @type {FormField} */ (inp).value.trim()); } };
-        // USB okuyucu: alan odakta olmasa bile yakalanır
-        stopWedgeRef.current = UI.onBarcodeScan(code => { /** @type {FormField} */ (inp).value = code; lookup(code); });
-        startCamera(box.querySelector('#scanArea'), lookup);
+        const inp = /** @type {HTMLInputElement} */ (box.querySelector('#scanInput'));
+        const error = /** @type {HTMLElement} */ (box.querySelector('#scanError'));
+        const submit = /** @type {HTMLButtonElement} */ (box.querySelector('#scanGo'));
+        async function lookup(value) {
+          const code = value.trim();
+          if (!active || searching || !code) return;
+          inp.value = code;
+          searching = submit.disabled = true;
+          error.hidden = true;
+          try {
+            const item = await Api.itemByBarcode(code);
+            if (active) { closeModal(); openCard(item.id); }
+          } catch (e) {
+            if (!active) return;
+            if (e.status === 404 && can('write')) {
+              closeModal();
+              UI.toast(UI.getLang() === 'tr' ? 'Bu barkod için ürün kaydı bulunamadı.' : 'No item matches this barcode.');
+              itemForm(null, code);
+            } else {
+              UI.err(e, error);
+              inp.focus();
+            }
+          } finally { searching = submit.disabled = false; }
+        }
+        submit.onclick = () => lookup(inp.value);
+        inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); lookup(inp.value); } };
+        stopWedge = UI.onBarcodeScan(lookup);
+        stopCamera = startCamera(box.querySelector('#scanArea'), lookup);
       }
     });
-    async function lookup(code) {
-      stopCamera();
-      if (stopWedgeRef.current) { stopWedgeRef.current(); stopWedgeRef.current = null; }
-      try {
-        const item = await Api.itemByBarcode(code);
-        closeModal();
-        openCard(item.id);
-      } catch {
-        closeModal();
-        UI.toast(UI.getLang() === 'tr' ? 'Barkod bulunamadı, yeni ürün olarak ekleyebilirsiniz.' : 'Barcode not found — you can add it as a new item.');
-        if (can('write')) itemForm(null, code);
-      }
-    }
   }
 
-  async function startCamera(area, onCode) {
+  function startCamera(area, onCode) {
     if (!('BarcodeDetector' in window)) {
       area.innerHTML = `<div style="padding:18px;text-align:center;line-height:1.6">${UI.esc(UI.getLang() === 'tr'
         ? 'Bu tarayıcı kamerayla barkod okumayı desteklemiyor (Chrome/Edge destekler). USB okuyucu bağlıysa okutmanız yeterli — aşağıdaki alana odaklanmanıza gerek yok. Elle de girebilirsiniz.'
         : 'This browser cannot scan with the camera (Chrome/Edge can). If a USB reader is connected, just scan — no need to focus the field. You can also type it in.')}</div>`;
-      return;
+      return () => {};
     }
-    try {
-      scanStreamRef.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      const v = document.createElement('video');
-      v.autoplay = true; v.playsInline = true; v.muted = true; v.srcObject = scanStreamRef.current;
-      v.style.cssText = 'width:100%;height:100%;object-fit:cover';
-      area.innerHTML = ''; area.appendChild(v);
-      const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] });
-      scanTimerRef.current = setInterval(async () => {
-        try { const c = await det.detect(v); if (c && c[0]?.rawValue) onCode(c[0].rawValue); } catch {}
-      }, 350);
-    } catch {
-      area.innerHTML = `<div style="padding:18px;text-align:center;line-height:1.6">${UI.esc(UI.getLang() === 'tr'
-        ? 'Kameraya erişilemedi (izin verilmemiş veya kamera yok). USB okuyucu ile okutabilir ya da elle girebilirsiniz.'
-        : 'Camera unavailable (permission denied or no camera). Use a USB reader or type it in.')}</div>`;
-    }
-  }
-  function stopCamera() {
-    if (scanTimerRef.current) { clearInterval(scanTimerRef.current); scanTimerRef.current = null; }
-    if (scanStreamRef.current) { scanStreamRef.current.getTracks().forEach(tr => tr.stop()); scanStreamRef.current = null; }
+    let closed = false, stream, timer;
+    function stop() { closed = true; clearInterval(timer); stream?.getTracks().forEach(track => track.stop()); }
+    (async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        if (closed) { stop(); return; }
+        const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] });
+        const video = document.createElement('video');
+        video.autoplay = true; video.playsInline = true; video.muted = true; video.srcObject = stream;
+        area.replaceChildren(video);
+        timer = setInterval(async () => {
+          try {
+            const [result] = await detector.detect(video);
+            if (!closed && result?.rawValue) { stop(); onCode(result.rawValue); }
+          } catch { /* A frame can be unavailable while the camera initializes. */ }
+        }, 350);
+      } catch {
+        if (closed) return;
+        stop();
+        area.textContent = UI.getLang() === 'tr' ? 'Kameraya erişilemedi. USB okuyucu kullanın veya barkodu elle girin.' : 'Camera unavailable. Use a USB reader or enter the barcode.';
+      }
+    })();
+    return stop;
   }
 
   /* ---------- ürün formu (BOM dahil) ---------- */
@@ -297,13 +307,15 @@ export default function ItemsView() {
   /* ---------- stok girişi ---------- */
   function stockInDialog(item) {
     const warehouses = warehousesRef.current;
+    const action = UI.getLang() === 'tr' ? 'Stok girişi' : 'Stock in';
+    const defaultWarehouse = warehouses.find(w => w.id === item.warehouseId) || warehouses[0];
     modal({
-      title: (UI.getLang() === 'tr' ? 'Stok girişi' : 'Stock in') + ' — ' + item.name,
-      sub: `${t('available')}: ${num(item.qty)} ${item.unit}`,
+      title: action + ' — ' + item.name,
+      sub: `${t('available')}: ${num(item.usableQty ?? item.qty)} ${item.unit}`,
       body: `
         <div class="field-row">
-          ${field(t('qty'), input('sQty', { type: 'number', min: 0.0001, step: '0.0001', value: 1 }))}
-          ${field(t('warehouse'), select('sWh', warehouses.map(w => ({ v: w.id, l: w.name })), item.warehouseId || warehouses[0]?.id))}
+          ${field(`${t('qty')} (${item.unit})`, input('sQty', { type: 'number', min: 0.0001, step: 'any', attrs: 'required inputmode="decimal"' }))}
+          ${field(t('warehouse'), select('sWh', [{ v: '', l: '—' }, ...warehouses.map(w => ({ v: w.id, l: w.name }))], defaultWarehouse?.id, { attrs: 'required' }))}
         </div>
         <div class="field-row">
           ${field(t('lotNo'), input('sLot', { placeholder: UI.getLang() === 'tr' ? 'Boş bırakılabilir' : 'Optional' }))}
@@ -311,19 +323,27 @@ export default function ItemsView() {
         </div>
         ${field(t('unitCost') + ' (₺)', input('sCost', { type: 'number', min: 0, step: '0.0001', value: item.avgCost || 0 }))}
         ${checkbox('sQuar', t('toQuarantine'), item.requiresIncomingInspection)}
-        ${field(t('notes'), input('sNote'))}`,
+        ${field(t('notes'), input('sNote'))}
+        <div class="alert crit" id="sError" role="alert" tabindex="-1" hidden></div>`,
       footer: `<button class="btn btn-ghost" data-close>${t('cancel')}</button>
-               <button class="btn btn-primary" id="sGo">${t('confirm')}</button>`,
+               <button class="btn btn-primary" id="sGo">${action}</button>`,
       onOpen: (box) => {
-        box.querySelector('#sGo').onclick = async () => {
+        const submit = /** @type {HTMLButtonElement} */ (box.querySelector('#sGo'));
+        const error = /** @type {HTMLElement} */ (box.querySelector('#sError'));
+        const fields = [...box.querySelectorAll('#sQty,#sWh,#sCost,#sExp')].map(el => /** @type {HTMLInputElement} */ (el));
+        submit.onclick = async () => {
+          if (submit.disabled || fields.some(el => !el.reportValidity())) return;
+          error.hidden = true;
+          submit.disabled = true;
           try {
             await Api.moveStock({
               itemId: item.id, type: 'in', qty: numVal('sQty'), warehouseId: intVal('sWh'),
               lotNo: val('sLot') || undefined, expiryDate: val('sExp') || undefined,
-              unitCost: numVal('sCost'), status: checked('sQuar') ? 'quarantine' : 'available', note: val('sNote')
+              unitCost: val('sCost') ? numVal('sCost') : undefined, status: checked('sQuar') ? 'quarantine' : 'available', note: val('sNote')
             });
-            closeModal(); UI.ok(t('saved')); reload();
-          } catch (e) { UI.err(e); }
+            if (submit.isConnected) closeModal();
+            UI.ok(t('saved')); reload();
+          } catch (e) { UI.err(e, error); } finally { submit.disabled = false; }
         };
       }
     });
@@ -409,8 +429,10 @@ export default function ItemsView() {
         ${can('docs') ? `<div style="margin-top:10px"><input type="file" id="docFile" style="font-size:12px">
           <button class="btn btn-ghost btn-sm" id="docUp" style="margin-left:6px">${t('uploadDoc')}</button></div>` : ''}`,
       footer: `<button class="btn btn-ghost" data-close>${t('close')}</button>
+               ${can('write') ? `<button class="btn btn-ghost" id="cardStockIn">${UI.getLang() === 'tr' ? 'Stok girişi' : 'Stock in'}</button>` : ''}
                ${can('write') ? `<button class="btn btn-primary" id="cardEdit">${t('edit')}</button>` : ''}`,
       onOpen: (box) => {
+        box.querySelector('#cardStockIn')?.addEventListener('click', () => stockInDialog(item));
         box.querySelector('#cardEdit')?.addEventListener('click', () => { closeModal(); itemForm(item); });
         box.querySelector('#docUp')?.addEventListener('click', async () => {
           const f = /** @type {HTMLInputElement} */ (box.querySelector('#docFile')).files[0];

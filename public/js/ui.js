@@ -69,11 +69,13 @@ const UI = (() => {
   /* ---------- modal ---------- */
   /**
    * @param {{ title: any, sub?: any, body: any, footer?: any, size?: string,
-   *           onOpen?: (box: HTMLElement) => unknown }} options
+   *           onOpen?: (box: HTMLElement) => unknown, onClose?: () => void }} options
    */
-  function modal({ title, sub, body, footer, size = '', onOpen }) {
+  function modal({ title, sub, body, footer, size = '', onOpen, onClose }) {
     const ov = document.getElementById('modalOverlay');
     const box = document.getElementById('modalBox');
+    modalCleanup?.();
+    modalCleanup = onClose;
     box.className = 'modal ' + size;
     // T18: a real dialog for assistive technology, with focus kept inside.
     box.setAttribute('role', 'dialog');
@@ -107,6 +109,7 @@ const UI = (() => {
     return box;
   }
   let modalObserver = null;
+  let modalCleanup = null;
   let lastFocus = null;
   let lastActivation = null;
   document.addEventListener('click', e => {
@@ -114,6 +117,8 @@ const UI = (() => {
     if (element && !element.closest('#modalOverlay')) lastActivation = { element, time: performance.now() };
   }, true);
   function closeModal() {
+    modalCleanup?.();
+    modalCleanup = null;
     if (modalObserver) { modalObserver.disconnect(); modalObserver = null; }
     const ov = document.getElementById('modalOverlay');
     const wasOpen = ov.classList.contains('show');

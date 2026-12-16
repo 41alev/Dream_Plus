@@ -88,14 +88,15 @@ en temel kuralını ihlal eder. Sistem bunu bilerek ayırır.
   gibi çalışır ve sistem bunu insan yazışından ayırt eder.
 - **Kamera:** Chrome veya Edge kullanıyorsanız kamera açılır ve barkodu görüntüye tutmanız yeterli.
   Safari ve Firefox bunu desteklemez.
-- **Elle:** Barkodu yazıp Enter'a basın.
+- **Elle:** Barkodu yazıp Enter'a basın veya **Ürünü bul** düğmesini kullanın.
 
 Barkod sistemde kayıtlıysa ürün kartı açılır. Kayıtlı değilse yeni ürün ekleme formu açılır ve
-barkod otomatik doldurulur.
+barkod otomatik doldurulur. Sunucuya geçici olarak ulaşılamazsa barkod alanda kalır ve tekrar aranabilir.
 
 ### Stok girişi
 
-Ürün satırındaki **+** düğmesine basın. Miktar, depo ve birim maliyeti girin.
+Ürün satırındaki **+** düğmesine basın veya ürün kartından **Stok girişi** seçin.
+Miktarı, depoyu ve birim maliyeti kontrol edip kaydedin.
 
 - **Parti no** boş bırakılabilir, ancak izlenebilirlik gereken malzemelerde mutlaka girin.
   Bir geri çağırma durumunda bu numara olmadan hangi müşteriye gittiğini bulamazsınız.
@@ -110,7 +111,7 @@ barkod otomatik doldurulur.
 
 - **Durum değiştir:** Karantinadaki bir partiyi serbest bırakmak veya bir partiyi bloke etmek için.
   Miktarın bir kısmını değiştirirseniz parti ikiye bölünür ve her parça kendi geçmişini korur.
-- **Transfer:** Partiyi başka bir depoya taşır. Parti kimliği ve maliyeti korunur.
+- **Transfer:** Hedef depoyu ve taşınacak miktarı seçin. Kısmi transferde kalan miktar kaynak depoda kalır.
 - **İzlenebilirlik (göz ikonu):** Bu partinin içine ne girdiğini, nereye gittiğini ve geri çağırma
   gerekirse hangi müşterilerin etkileneceğini gösterir. Raporu yazdırabilirsiniz.
 
@@ -118,7 +119,8 @@ barkod otomatik doldurulur.
 
 **Sayım > Yeni Sayım**, depo seçin. Sistem o depodaki tüm partileri listeler.
 
-Saydığınız miktarları **Sayılan** sütununa girin. Fark ve farkın parasal değeri anında hesaplanır.
+Ürün adı veya parti numarasıyla ilgili satıra ulaşın. Saydığınız miktarı **Sayılan** alanına girin.
+Saymadığınız satırı boş bırakın. Fiziksel miktar sıfırsa **0** yazın. Fark ve farkın parasal değeri anında hesaplanır.
 Ara verecekseniz **Sayımı Kaydet** deyin, sonra kaldığınız yerden devam edebilirsiniz.
 
 Sayımı **onaylamak müdür yetkisidir** ve onaylandığında farklar stoğa kalıcı olarak işlenir.

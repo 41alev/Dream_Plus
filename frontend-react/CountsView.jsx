@@ -62,24 +62,37 @@ export default function CountsView() {
     modal({
       title: t('newCount'),
       body: `${field(t('warehouse'), select('nWh', warehouses.map(w => ({ v: w.id, l: w.name }))))}
-             ${field(t('notes'), input('nNote'))}`,
+             ${field(t('notes'), input('nNote'))}
+             <div class="alert crit" id="nError" role="alert" tabindex="-1" hidden></div>`,
       footer: `<button class="btn btn-ghost" data-close>${t('cancel')}</button>
                <button class="btn btn-primary" id="nGo">${t('confirm')}</button>`,
       onOpen: (box) => {
-        box.querySelector('#nGo').onclick = async () => {
+        const submit = /** @type {HTMLButtonElement} */ (box.querySelector('#nGo'));
+        const error = /** @type {HTMLElement} */ (box.querySelector('#nError'));
+        submit.onclick = async () => {
+          if (submit.disabled) return;
+          error.hidden = true;
+          submit.disabled = true;
           try {
             const c = await Api.createCount({ warehouseId: intVal('nWh'), notes: val('nNote') });
-            closeModal(); UI.ok(t('saved')); openCount(c.id);
-          } catch (e) { UI.err(e); }
+            pagesRef.current.counts = 1;
+            reload(); UI.ok(t('saved'));
+            if (submit.isConnected && submit.closest('#modalOverlay.show')) openCount(c.id, submit);
+          } catch (e) { UI.err(e, error); } finally { submit.disabled = false; }
         };
       }
     });
   }
 
-  async function openCount(id) {
+  async function openCount(id, originatingButton = null) {
     let c;
-    try { c = await Api.count(id); } catch (e) { UI.errorState(null, e, typeof reload === 'function' ? reload : null); return; }
+    const isCurrent = () => !originatingButton || originatingButton.closest('#modalOverlay.show');
+    try { c = await Api.count(id); } catch (e) { if (isCurrent()) UI.errorState(null, e, reload); return; }
+    if (!isCurrent()) return;
     const editable = can('count') && (c.status === 'open' || c.status === 'counted');
+    const tr = UI.getLang() === 'tr';
+    const reasonLabel = tr ? 'Gerekçe' : 'Reason';
+    const searchLabel = tr ? 'Ürün veya parti ara' : 'Find item or lot';
 
     modal({
       title: c.countNo, sub: c.warehouse || '',
@@ -87,25 +100,28 @@ export default function CountsView() {
       body: `
         <div style="margin-bottom:12px">${statusBadge(c.status)}</div>
         ${c.status === 'approved' ? `<div class="alert ok">${UI.getLang() === 'tr' ? 'Bu sayım onaylanmış ve farklar stoğa işlenmiştir.' : 'This count is approved and variances have been posted.'}</div>` : ''}
-        ${editable ? `<div class="alert warn">${t('countWarning')}</div>` : ''}
-        <div class="table-wrap"><table>
+        ${editable ? `<p class="operation-hint">${tr ? 'Saymadığınız satırları boş bırakın. Stokta ürün yoksa 0 girin. Miktarlar onaydan sonra stoğa işlenir.' : 'Leave uncounted lines blank. Enter 0 if there is no stock. Quantities are posted after approval.'}</p>` : ''}
+        ${c.lines.length ? field(searchLabel, input('cntSearch', { type: 'search', attrs: 'autocomplete="off" aria-controls="cntBody"' })) : ''}
+        <p id="cntNoMatch" class="operation-hint" role="status" hidden>${tr ? 'Eşleşen ürün veya parti yok.' : 'No matching items or lots.'}</p>
+        ${!c.lines.length ? `<p class="operation-hint">${tr ? 'Bu depoda sayılacak parti yok.' : 'This warehouse has no lots to count.'}</p>` : ''}
+        <div class="table-wrap" ${c.lines.length ? '' : 'hidden'}><table class="operation-table">
           <thead><tr>
             <th>${t('itemName')}</th><th>${t('lotNo')}</th>
             <th class="num">${t('systemQty')}</th><th class="num">${t('countedQty')}</th>
-            <th class="num">${t('difference')}</th><th>${UI.getLang() === 'tr' ? 'Gerekçe' : 'Reason'}</th>
+            <th class="num">${t('difference')}</th><th>${reasonLabel}</th>
           </tr></thead>
           <tbody id="cntBody">
             ${c.lines.map(l => `
               <tr data-id="${esc(l.id)}">
                 <td>${esc(l.itemName)}</td>
-                <td class="mono">${esc(l.lotNo || '—')}</td>
-                <td class="num">${num(l.systemQty)}</td>
-                <td class="num">${editable
-                  ? `<input type="number" min="0" step="any" inputmode="decimal" class="cnt-q" data-id="${esc(l.id)}" aria-label="${esc(t('countedQty') + ' · ' + l.itemName + ' · ' + (l.lotNo || '—'))}" value="${l.countedQty ?? ''}" style="width:96px;background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text);text-align:right">`
+                <td class="mono" data-caption="${esc(t('lotNo'))}">${esc(l.lotNo || '—')}</td>
+                <td class="num" data-caption="${esc(t('systemQty'))}">${num(l.systemQty)}</td>
+                <td class="num" data-caption="${esc(t('countedQty'))}">${editable
+                  ? `<input type="number" min="0" step="any" inputmode="decimal" class="cnt-q" data-id="${esc(l.id)}" aria-label="${esc(t('countedQty') + ' · ' + l.itemName + ' · ' + (l.lotNo || '—'))}" value="${l.countedQty ?? ''}">`
                   : l.countedQty == null ? '—' : num(l.countedQty)}</td>
-                <td class="num diff" data-id="${esc(l.id)}">${l.difference == null ? '—' : diffHtml(l.difference)}</td>
-                <td>${editable
-                  ? `<input type="text" class="cnt-r" data-id="${esc(l.id)}" value="${esc(l.reason || '')}" style="width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:5px 7px;color:var(--text)">`
+                <td class="num diff" data-caption="${esc(t('difference'))}" data-id="${esc(l.id)}">${l.difference == null ? '—' : diffHtml(l.difference)}</td>
+                <td data-caption="${esc(reasonLabel)}">${editable
+                  ? `<input type="text" class="cnt-r" data-id="${esc(l.id)}" aria-label="${esc(reasonLabel + ' · ' + l.itemName + ' · ' + (l.lotNo || '—'))}" value="${esc(l.reason || '')}">`
                   : esc(l.reason || '—')}</td>
               </tr>`).join('')}
           </tbody>
@@ -118,10 +134,25 @@ export default function CountsView() {
           <button type="button" class="btn btn-ghost" id="cntBack">${t('cancel')}</button>
         </div>` : ''}`,
       footer: `<button class="btn btn-ghost" data-close>${t('close')}</button>
-               ${editable && can('count') ? `<button class="btn btn-ghost" id="cntSave">${t('saveCounts')}</button>` : ''}
-               ${editable && can('approve') ? `<button class="btn btn-primary" id="cntApprove">${t('approveCount')}</button>` : ''}`,
+               ${editable && c.lines.length ? `<button class="btn ${can('approve') ? 'btn-ghost' : 'btn-primary'}" id="cntSave">${t('saveCounts')}</button>` : ''}
+               ${editable && c.lines.length && can('approve') ? `<button class="btn btn-primary" id="cntApprove">${t('approveCount')}</button>` : ''}`,
       onOpen: (box) => {
         const originalLines = new Map(c.lines.map(line => [String(line.id), line]));
+        const search = /** @type {HTMLInputElement} */ (box.querySelector('#cntSearch'));
+        if (search) {
+          const rows = [...box.querySelectorAll('#cntBody tr')].map(el => /** @type {HTMLElement} */ (el));
+          const fold = value => value.toLocaleLowerCase(UI.locale());
+          const names = rows.map(row => {
+            const line = originalLines.get(row.dataset.id);
+            return fold(`${line.itemName} ${line.lotNo || ''}`);
+          });
+          const empty = /** @type {HTMLElement} */ (box.querySelector('#cntNoMatch'));
+          search.oninput = () => {
+            const query = fold(search.value.trim());
+            rows.forEach((row, i) => { row.hidden = !names[i].includes(query); });
+            empty.hidden = rows.some(row => !row.hidden);
+          };
+        }
         function enteredLines() {
           return [...box.querySelectorAll('.cnt-q')].flatMap(input => {
             const qty = /** @type {HTMLInputElement} */ (input).value;
@@ -165,7 +196,14 @@ export default function CountsView() {
           error.hidden = true;
           if (confirm) confirm.hidden = true;
           const invalid = [...box.querySelectorAll('.cnt-q')].find(el => !/** @type {HTMLInputElement} */ (el).validity.valid);
-          if (invalid) { /** @type {HTMLInputElement} */ (invalid).reportValidity(); return; }
+          if (invalid) {
+            if (search && /** @type {HTMLElement} */ (invalid.closest('tr')).hidden) {
+              search.value = '';
+              search.dispatchEvent(new Event('input'));
+            }
+            /** @type {HTMLInputElement} */ (invalid).reportValidity();
+            return;
+          }
           const lines = enteredLines();
           if (!lines.length || (postToStock && !lines.some(line => line.countedQty !== null))) {
             return UI.err(UI.getLang() === 'tr' ? 'En az bir sayım miktarı girin.' : 'Enter at least one counted quantity.', error);

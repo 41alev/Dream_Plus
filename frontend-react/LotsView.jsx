@@ -209,21 +209,29 @@ export default function LotsView() {
   }
 
   function transferDialog(lot) {
-    const warehouses = warehousesRef.current;
+    const targets = warehousesRef.current.filter(w => w.id !== lot.warehouseId);
     modal({
       title: t('transferLot'), sub: `${lot.itemName} · ${lot.lotNo || '—'} · ${lot.warehouse}`,
       body: `
-        ${field(t('targetWarehouse'), select('tWh', warehouses.filter(w => w.id !== lot.warehouseId).map(w => ({ v: w.id, l: w.name }))))}
-        ${field(t('qty'), input('tQty', { type: 'number', value: lot.qty, min: 0.0001, step: '0.0001' }))}
-        ${field(t('notes'), input('tNote'))}`,
+        ${field(t('targetWarehouse'), select('tWh', [{ v: '', l: '—' }, ...targets.map(w => ({ v: w.id, l: w.name }))], '', { attrs: 'required' }))}
+        ${field(`${t('qty')} (${lot.unit})`, input('tQty', { type: 'number', min: 0.0001, step: 'any', attrs: `required inputmode="decimal" max="${lot.qty}"` }), `${t('qty')}: ${num(lot.qty)} ${lot.unit}`)}
+        ${field(t('notes'), input('tNote'))}
+        <div class="alert crit" id="tError" role="alert" tabindex="-1" hidden></div>`,
       footer: `<button class="btn btn-ghost" data-close>${t('cancel')}</button>
-               <button class="btn btn-primary" id="tGo">${t('confirm')}</button>`,
+               <button class="btn btn-primary" id="tGo">${t('transferLot')}</button>`,
       onOpen: (box) => {
-        box.querySelector('#tGo').onclick = async () => {
+        const submit = /** @type {HTMLButtonElement} */ (box.querySelector('#tGo'));
+        const error = /** @type {HTMLElement} */ (box.querySelector('#tError'));
+        const fields = [...box.querySelectorAll('#tWh,#tQty')].map(el => /** @type {HTMLInputElement} */ (el));
+        submit.onclick = async () => {
+          if (submit.disabled || fields.some(el => !el.reportValidity())) return;
+          error.hidden = true;
+          submit.disabled = true;
           try {
             await Api.transferLot({ lotId: lot.id, targetWarehouseId: intVal('tWh'), qty: numVal('tQty'), note: val('tNote') });
-            closeModal(); UI.ok(t('saved')); reload();
-          } catch (e) { UI.err(e); }
+            if (submit.isConnected) closeModal();
+            UI.ok(t('saved')); reload();
+          } catch (e) { UI.err(e, error); } finally { submit.disabled = false; }
         };
       }
     });
@@ -256,7 +264,7 @@ export default function LotsView() {
       ${select('lWh', [{ v: '', l: t('all') + ' — ' + t('warehouse') }, ...warehousesRef.current.map(w => ({ v: w.id, l: w.name }))], filters.warehouseId)}
       ${select('lExp', [{ v: '', l: t('all') },
         { v: '30', l: UI.getLang() === 'tr' ? '30 gün içinde SKT' : 'Expiring in 30 days' },
-        { v: '0', l: t('expired') }], filters.expiringDays)}
+        { v: '-1', l: t('expired') }], filters.expiringDays)}
     </div>
 
     <div class="card">
@@ -269,9 +277,10 @@ export default function LotsView() {
         { key: 'status', label: t('status'), render: r => UI.lotStatusBadge(r.status) },
         { key: 'expiryDate', label: t('expiryDate'), render: r => {
             if (!r.expiryDate) return '—';
-            const d = Math.floor((new Date(r.expiryDate).getTime() - Date.now()) / 86400000);
-            if (d < 0) return `<span class="badge crit">${t('expired')}</span>`;
-            if (d <= 30) return `<span class="badge warn">${dt(r.expiryDate)} · ${d}g</span>`;
+            const today = UI.today();
+            const d = (Date.parse(r.expiryDate) - Date.parse(today)) / 86400000;
+            if (d < 0) return `<span class="badge crit">${t('expired')} · ${dt(r.expiryDate)}</span>`;
+            if (d <= 30) return `<span class="badge warn">${dt(r.expiryDate)} · ${d} ${UI.getLang() === 'tr' ? 'gün' : 'd'}</span>`;
             return dt(r.expiryDate);
           } },
         { key: 'unitCost', label: t('unitCost'), num: true, render: r => '₺' + num(r.unitCost, 2) },
@@ -280,7 +289,7 @@ export default function LotsView() {
         { key: 'act', label: t('actions'), render: r => `<div class="row-actions">
             <button class="icon-btn" data-trace="${esc(r.id)}" title="${t('traceability')}">${UI.icon(UI.ICONS.eye)}</button>
             ${can('lotStatus') ? `<button class="icon-btn" data-status="${esc(r.id)}" title="${t('changeStatus')}">${UI.icon(UI.ICONS.check)}</button>` : ''}
-            ${can('write') ? `<button class="icon-btn" data-transfer="${esc(r.id)}" title="${t('transferLot')}">${UI.icon(UI.ICONS.truck)}</button>` : ''}
+            ${can('write') && warehousesRef.current.some(w => w.id !== r.warehouseId) ? `<button class="icon-btn" data-transfer="${esc(r.id)}" title="${t('transferLot')}">${UI.icon(UI.ICONS.truck)}</button>` : ''}
             ${can('write') ? `<button class="icon-btn" data-label="${esc(r.id)}" title="${UI.getLang() === 'tr' ? 'Etiket yazdır' : 'Print label'}">${UI.icon(UI.ICONS.print)}</button>` : ''}
           </div>` }
       ], res.data)}

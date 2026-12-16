@@ -1,5 +1,17 @@
 # PROJECT_STATUS.md
 
+## 16 Aralık 2026 — 2.0.10, depo operatörü provası
+
+Barkod aramasında geçici sunucu hatası girilen barkodu korur. Ürün
+kartından stok girişi açılır. Elle girişte seçilen karantina durumu partiye
+ve stok hareketine işlenir. Transferde hedef depo ve miktar açıkça seçilir.
+Son kullanma günündeki partiler “Süresi dolmuş” filtresine girmez.
+
+Telefonda sayım satırları kart olarak açılır. Ürün veya parti araması
+girilen miktar ve gerekçeleri korur. Barkod, stok girişi, transfer,
+izlenebilirlik, sayım, mal kabul ve sevkiyat operatör rolüyle örnek veri
+üzerinden sınanır.
+
 ## 16 Aralık 2026 — 2.0.9, depo işlemlerinde kullanım kolaylığı
 
 Mal kabul ekranı siparişin deposunu ve ürünün kaliteye yönlendirilip
